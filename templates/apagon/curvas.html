@@ -1,0 +1,238 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+Apag&oacuten Curvas de Carga
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/css/rowGroup.dataTables.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    {% include 'parciales/_alertas.html' %}
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacuteficit - Curvas</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload" data-click="panel-reload"><i
+                        class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+			<div class="d-flex justify-content-center">
+                <div class="form-group row m-b-10">
+                    <div class="col-md-12">
+                        <div class="radio radio-css radio-inline">
+                            <input type="radio" name="radio_css_inline" id="rbtodos" value="" checked="">
+                            <label for="rbtodos">Todos</label>
+                        </div>
+                        <div class="radio radio-css radio-inline">
+                            <input type="radio" name="radio_css_inline" id="rbapagables" value="true">
+                            <label for="rbapagables">Solo Apagables</label>
+                        </div>
+                        <div class="radio radio-css radio-inline">
+                            <input type="radio" name="radio_css_inline" id="rbnoapagables" value="false">
+                            <label for="rbnoapagables">Solo no Apagables</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <table id="table-subtotales"
+                   class="table table-striped table-bordered table-td-valign-middle table-responsive-sm"
+                   style="width: 100%">
+                <thead>
+                <tr>
+                    <th width="3%">H0</th>
+                    <th width="3%">H1</th>
+                    <th width="3%">H2</th>
+                    <th width="3%">H3</th>
+                    <th width="3%">H4</th>
+                    <th width="3%">H5</th>
+                    <th width="3%">H6</th>
+                    <th width="3%">H7</th>
+                    <th width="3%">H8</th>
+                    <th width="3%">H9</th>
+                    <th width="3%">H10</th>
+                    <th width="3%">H11</th>
+                    <th width="3%">H12</th>
+                    <th width="3%">H13</th>
+                    <th width="3%">H14</th>
+                    <th width="3%">H15</th>
+                    <th width="3%">H16</th>
+                    <th width="3%">H17</th>
+                    <th width="3%">H18</th>
+                    <th width="3%">H19</th>
+                    <th width="3%">H20</th>
+                    <th width="3%">H21</th>
+                    <th width="3%">H22</th>
+                    <th width="3%">H23</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                </tbody>
+            </table>
+            <hr>
+            <table id="data-table-curvas"
+                   class="table table-striped table-bordered table-td-valign-middle table-responsive"
+                   style="width: 100%">
+                <thead>
+                <tr>
+                    <th width="1%">#</th>
+                    <th width="2%">Bloque</th>
+                    <th class="dtrg-group" width="11%">Cto. 33kV</th>
+                    <th width="14%">Cto. Prim.</th>
+                    <th width="3%">H0</th>
+                    <th width="3%">H1</th>
+                    <th width="3%">H2</th>
+                    <th width="3%">H3</th>
+                    <th width="3%">H4</th>
+                    <th width="3%">H5</th>
+                    <th width="3%">H6</th>
+                    <th width="3%">H7</th>
+                    <th width="3%">H8</th>
+                    <th width="3%">H9</th>
+                    <th width="3%">H10</th>
+                    <th width="3%">H11</th>
+                    <th width="3%">H12</th>
+                    <th width="3%">H13</th>
+                    <th width="3%">H14</th>
+                    <th width="3%">H15</th>
+                    <th width="3%">H16</th>
+                    <th width="3%">H17</th>
+                    <th width="3%">H18</th>
+                    <th width="3%">H19</th>
+                    <th width="3%">H20</th>
+                    <th width="3%">H21</th>
+                    <th width="3%">H22</th>
+                    <th width="3%">H23</th>
+                </tr>
+                </thead>
+				<tfoot style="display: table-header-group;">
+                <tr>
+                    <th>#</th>
+                    <th class="dtsearch">Bloque</th>
+                    <th class="dtsearch">Cto. 33kV</th>
+                    <th class="dtsearch">Cto. Prim.</th>
+                    <th>H0</th>
+                    <th>H1</th>
+                    <th>H2</th>
+                    <th>H3</th>
+                    <th>H4</th>
+                    <th>H5</th>
+                    <th>H6</th>
+                    <th>H7</th>
+                    <th>H8</th>
+                    <th>H9</th>
+                    <th>H10</th>
+                    <th>H11</th>
+                    <th>H12</th>
+                    <th>H13</th>
+                    <th>H14</th>
+                    <th>H15</th>
+                    <th>H16</th>
+                    <th>H17</th>
+                    <th>H18</th>
+                    <th>H19</th>
+                    <th>H20</th>
+                    <th>H21</th>
+                    <th>H22</th>
+                    <th>H23</th>
+                </tr>
+                </tfoot>
+                <tbody></tbody>
+            </table>
+            <p id="perr" class="text-center d-none">
+                <b>No se ha podido recopilar los datos necearios.
+                </b>
+            </p>
+            <template id="template1">
+                <tr>
+                    {#                    <th>#</th>#}
+                    <th class="id"></th>
+                    <th class="bloque"></th>
+                    <th class="circuito33"></th>
+                    <th class="circuitop"></th>
+                    <th class="h00">H0</th>
+                    <th class="h01">H1</th>
+                    <th class="h02">H2</th>
+                    <th class="h03">H3</th>
+                    <th class="h04">H4</th>
+                    <th class="h05">H5</th>
+                    <th class="h6">H6</th>
+                    <th class="h7">H7</th>
+                    <th class="h8">H8</th>
+                    <th class="h9">H9</th>
+                    <th class="h10">H10</th>
+                    <th class="h11">H11</th>
+                    <th class="h12">H12</th>
+                    <th class="h13">H13</th>
+                    <th class="h14">H14</th>
+                    <th class="h15">H15</th>
+                    <th class="h16">H16</th>
+                    <th class="h17">H17</th>
+                    <th class="h18">H18</th>
+                    <th class="h19">H19</th>
+                    <th class="h20">H20</th>
+                    <th class="h21">H21</th>
+                    <th class="h22">H22</th>
+                    <th class="h23">H23</th>
+                </tr>
+            </template>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+<script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/js/dataTables.rowGroup.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script defer src="{% static 'js/apagon/curvas.js' %}" type="module"></script>
+{% endblock %}

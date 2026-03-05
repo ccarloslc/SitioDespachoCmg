@@ -1,0 +1,183 @@
+{% extends 'base3.html' %}
+{% load static %}
+<!-- ================== BEGIN PAGE LEVEL STYLE ================== -->
+{% block pagelevelstyle %}
+    <style>
+        table > thead > tr > th {
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.85rem;
+            padding: 10px;
+            text-align: center;
+        }
+        .panel-heading h3{
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.9rem;
+        } 
+        .textoCuerpoTabla {
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.8rem;
+            padding: 40px;
+        !important;
+            text-align: center;
+            color: #2c3e50;
+        {#color: #4a4a4a;#}
+        }
+
+        #transfModal {
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        input {
+            font-size: 0.9rem !important;
+            color: #2c3e50;
+        }
+    </style>
+{% endblock %}
+<!-- ================== END PAGE LEVEL STYLE ================== -->
+{% block content %}
+    <div x-data="{ver_modal:false, transf:[]}">
+        <div class="panel panel-inverse" x-data="{equipos:[]}"
+             x-init="equipos=await(await fetch('{% url "aoperativa:equipos-api" %}')).json()">
+            <div class="panel-heading">
+                <h3 class="panel-title">Equipos Dañados <span></span></h3>
+                <div class="panel-heading-btn">
+                    <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                            class="fa fa-expand"></i></a>
+                    <a @click="equipos=await(await fetch('{% url "aoperativa:equipos-api" %}')).json()"
+                       class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+                    ><i
+                            class="fa fa-redo"></i>
+                    </a>
+                    <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                       data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                       data-click="panel-remove"><i class="fa fa-times"></i></a>
+                </div>
+            </div>
+            <div class="panel-body">
+                <table id="data-table-actual"
+                       class="table table-responsive-sm"
+                       style="width: 100%">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="px-6 py-3">#</th>
+                        <th scope="col" class="px-6 py-3">Equipo</th>
+                        <th scope="col" class="px-6 py-3">Ubicaci&oacute;n</th>
+                        <th scope="col" class="px-6 py-3">Fecha</th>
+                        <th scope="col" class="px-6 py-3">Introducido por</th>
+                        <th scope="col" class="px-6 py-3"># Empresa</th>
+                        <th scope="col" class="px-6 py-3"># Serie</th>
+                        <th scope="col" class="px-6 py-3">Informado por</th>
+                        <th scope="col" class="px-6 py-3">Causa</th>
+                    </tr>
+                    <tr>
+                        <td colspan="2"></td>
+                        <td class="text-center"><input type="text"
+                                                       class="form-control"
+                                                       name="instalacion" value="{{ instalacion }}"
+                                                       hx-get="{% url 'aoperativa:equipos-dannados' %}"
+                                                       hx-trigger="keyup[target.value.length > 2] changed delay:750ms"
+                                                       hx-target="#tabla-cuerpo"
+                                                       hx-push-url="true"
+                                                       placeholder="Buscar">
+                        </td>
+                        <td></td>
+                        <td class="text-center"><input type="text"
+                                                       class="form-control"
+                                                       name="introcidopor" value="{{ introcidopor }}"
+                                                       hx-get="{% url 'aoperativa:equipos-dannados' %}"
+                                                       hx-trigger="keyup[target.value.length > 2] changed delay:750ms"
+                                                       hx-target="#tabla-cuerpo"
+                                                       hx-push-url="true"
+                                                       placeholder="Buscar">
+                        </td>
+                        <td class="text-center"><input type="text"
+														inputmode="numeric"
+                                                       class="form-control"
+                                                       name="numemp" value="{{ numemp }}"
+                                                       hx-get="{% url 'aoperativa:equipos-dannados' %}"
+                                                       hx-trigger="keyup[target.value.length > 3 || target.value==0] changed delay:750ms"
+                                                       hx-target="#tabla-cuerpo"
+                                                       hx-push-url="true"
+                                                       placeholder="Buscar">
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                    </thead>
+                    <tbody id="tabla-cuerpo">
+                    {% include 'aoperativa/partials/_equipos_dannados.html' %}
+                    </tbody>
+                </table>
+
+                <!-- Modal -->
+                <div class="modal fade" id="transfModal" tabindex="-1" aria-labelledby="transfModalLabel"
+                     aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="transfModalLabel">Datos del Equipo</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form>
+                                    <div class="form-group">
+                                        <label for="recipient-name" class="col-form-label">Ubicacion del
+                                            Transformador:</label>
+                                        <input type="text" class="form-control" id="recipient-name"
+                                               x-model="transf.codigo == '0032' ? 'Taller de Transformadores': transf.codigo"
+                                               disabled readonly>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <div class="form-group">
+                                            <label for="recipient-name" class="col-form-label"># de Serie:</label>
+                                            <input type="text" class="form-control" id="recipient-name"
+                                                   x-model="transf.noserie" disabled readonly>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="recipient-name" class="col-form-label"># de Empresa:</label>
+                                            <input type="text" class="form-control" id="recipient-name"
+                                                   x-model="transf.numemp" disabled readonly>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <div class="form-group">
+                                            <label for="recipient-name" class="col-form-label">Fabricante:</label>
+                                            <template x-if="transf.fabricante">
+                                            <input type="text" class="form-control" id="recipient-name"
+                                                   x-model="(transf.fabricante).toUpperCase()" disabled readonly>
+                                            </template>
+                                            <template x-if="!transf.fabricante">
+                                            <input type="text" class="form-control" id="recipient-name"
+                                                   value="No Añadido" disabled readonly>
+                                            </template>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="recipient-name" class="col-form-label">Capacidad (KVA):</label>
+                                            <input type="text" class="form-control" id="recipient-name"
+                                                   x-model="(transf.capacidad)" disabled readonly>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                                {#                                <button type="button" class="btn btn-primary">Send message</button>#}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Modal -->
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+<!-- ================== BEGIN PAGE LEVEL JS ================== -->
+{% block pageleveljs %}
+    {#    <script src="{% static 'js/flowbite.min.js' %}"></script>#}
+{% endblock %}
+<!-- ================== END PAGE LEVEL JS ================== -->

@@ -1,0 +1,31 @@
+#header {
+    height: 50px;
+    background: #0b3954;
+    color: #fff;
+}
+
+#branding h1 {
+    color: #fff;
+}
+
+a:link, a:visited {
+    color: #0b3954;
+}
+
+div.breadcrumbs {
+    background: #0892a5;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: #0892a5;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: #0b3954;
+    color: #fff;
+}
+
+.selector-chosen h2{
+    background: #0892a5 !important;
+    color: #fff;
+}

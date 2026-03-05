@@ -1,0 +1,23 @@
+<form action="{{ actionurl }}" class="form-horizontal form-bordered">
+    <div class="form-group row">
+        <label class="col-lg-3 col-form-label">Seleccione Fecha</label>
+        <div class="col-lg-7">
+            <div class="input-group date" id="divfecha">
+                <input id="fecha" type="text" class="form-control" name="fecha"/>
+                <div class="input-group-addon">
+                    <i class="fa fa-calendar"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-2 col-lg-2">
+            <button id="btnsubmit" type="submit" class="btn btn-primary">
+                {{ btntitle|default:"Enviar" }}
+            </button>
+            {% if mostrar %}
+                <button id="btnsubmit" type="submit" class="btn btn-primary">
+                    Actualizar
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</form>

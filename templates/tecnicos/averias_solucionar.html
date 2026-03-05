@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block pagelevelstyle %}
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.css' %}" rel="stylesheet">
+    rel="stylesheet">
+{% endblock %}
+{% block content %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Averias de Informatica y Comunicaciones:
+                <strong>{{ user.first_name }} {{ user.last_name }}</strong></h4>
+        </div>
+        <div class="panel-body">
+            {% include 'parciales/_alertas.html' %}
+
+            <form method="POST"> {% csrf_token %}
+                <fieldset>
+                    {% if 'averias_crear/' in request.path %}
+                        <legend class="m-b-15">Recepcionar Averías</legend>
+                    {% elif 'averias_solucionar/' in request.path %}
+                        <legend class="m-b-15">Solucionar Avería</legend>
+                    {% else %}
+                        <legend class="m-b-15">Cancelar Avería</legend>
+                    {% endif %}
+                </fieldset>
+                <div class="form-group row">
+                    <div class="form-group col-lg-3">
+                        <div class="form-group m-b-15">
+                            {% if form.errors.fechasolucion != None %}
+                                <label for="fecha" class="col-form-label col-lg-1 text-red p-l-0 m-r-0">Fecha:</label>
+                                <span class="text-red m-l-0">{{ form.errors.fechasolucion |striptags }}</span>
+                            {% else %}
+                                <label for="fecha" class="col-form-label col-lg-1 p-l-0">Fecha:</label>
+                            {% endif %}
+                            <div class="form-group row">
+                                <div class="input-group date" id="datetimepicker1">
+                                    {{ form.fechasolucion }}
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group m-b-15">
+                            <label for="atendidopor" class="col-form-label col-lg-6 p-l-1">Atendido Por: </label>
+                            {{ form.atendidapor }}
+                        </div>
+
+                    </div>
+
+                    <div class="form-group col-lg-6 m-t-15">
+                        <label for="trabajo"> Trabajo realizado:</label>
+                        {{ form.trabajo }}
+                    </div>
+                </div>
+
+                <input type="hidden" name="folio" value="{{ folio }}">
+                <input type="hidden" name="tecnicoguar" value="{{ user.id }}">
+                {#                    <div class="checkbox checkbox-css m-b-20">#}
+                {#                        <input type="checkbox" id="nf_checkbox_css_1">#}
+                {#                        <label for="nf_checkbox_css_1">Check me out</label>#}
+                {#                    </div>#}
+                <button type="submit" class="btn btn-sm btn-primary m-r-5">Salvar</button>
+                <button type="submit" class="btn btn-xs btn-default">
+                    {#                    <a href="{% url 'diario' %}"></a>#}
+                    Cancelar
+                </button>
+
+            </form>
+        </div>
+    </div>
+    <!-- end panel -->
+{% endblock %}
+
+{% block pageleveljs %}
+    {#    <script src="{% static 'assets/plugins/bootstrap-daterangepicker/moment.js' %}"></script>#}
+    <script src="{% static 'assets/plugins/moment/min/moment.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+    {#    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>#}
+{% endblock %}
+
+<script>
+    {% block scriptlevel %}
+	moment.locale("es");
+       /* let ahora = new Date();
+        let uso_horario = ahora.toTimeString().split('GMT')[1].slice(0, 5);
+        let fecha;
+        if (uso_horario === '-0400') {
+            fecha = ahora
+        } else {
+            fecha = ahora.setSeconds(-3600);
+        }*/
+
+        $(function () {
+            $("#datetimepicker1").datetimepicker({
+                format: 'YYYY-MM-DD HH:mm',
+                defaultDate: moment().format(),
+                locale: 'es'
+            });
+        });
+
+    {% endblock %}
+</script>

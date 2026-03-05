@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+    <!-- begin #page-loader -->
+    <div id="page-loader" class="fade show"><span class="spinner"></span></div>
+    <!-- end #page-loader -->
+
+    <!-- begin register -->
+    <div class="register register-with-news-feed">
+        <!-- alentas -->
+        {% include 'parciales/_alertas.html' %}
+        <!-- fin de alentas -->
+        <!-- begin news-feed -->
+        <div class="news-feed">
+            <div class="news-image" style="background-image: url(../../static/v4.6/assets/img/login-bg/ShowLine.jpg)"></div>
+            <div class="news-caption">
+                <h4 class="caption-title"><b>DPC</b> Camagüey</h4>
+                <p>
+                    Regístrese para acceder al sitio web del despacho provincial de carga de Camagüey
+                </p>
+            </div>
+        </div>
+        <!-- end news-feed -->
+        <!-- begin right-content -->
+        <div class="right-content">
+            <!-- begin register-header -->
+            <h1 class="register-header">
+                Registro
+                <small>Crea tu cuenta en nuestro sitio web.</small>
+            </h1>
+            <!-- end register-header -->
+            <!-- begin register-content -->
+            <div class="register-content">
+                <form action="{% url 'register' %}" method="POST" class="margin-bottom-0">
+                    {% csrf_token %}
+                    <label class="control-label">Nombre <span class="text-danger">*</span></label>
+                    <div class="row row-space-10">
+                        <div class="col-md-6 m-b-15">
+                            <input type="text" name="first_name" class="form-control" placeholder="Nombre" required/>
+                        </div>
+                        <div class="col-md-6 m-b-15">
+                            <input type="text" name="last_name" class="form-control" placeholder="Apellidos" required/>
+                        </div>
+                    </div>
+                    <label class="control-label">Usuario <span class="text-danger">*</span></label>
+                    <div class="row m-b-15">
+                        <div class="col-md-12">
+                            <input type="text" name="username" class="form-control" placeholder="Nombre de Usuario"
+                                   required/>
+                        </div>
+                    </div>
+                    <label class="control-label">Correo Electrónico <span class="text-danger">*</span></label>
+                    <div class="row m-b-15">
+                        <div class="col-md-12">
+                            <input type="text" name="email" class="form-control"
+                                   placeholder="Dirección de Correo Electrónico" required/>
+                        </div>
+                    </div>
+                    <label for="password" class="control-label">Contraseña <span class="text-danger">*</span></label>
+                    <div class="row m-b-15">
+                        <div class="col-md-12">
+                            <input type="password" name="password" class="form-control" placeholder="Contraseña"
+                                   required/>
+                        </div>
+                    </div>
+                    <label for="password2" class="control-label">Repita Contraseña <span
+                            class="text-danger">*</span></label>
+                    <div class="row m-b-15">
+                        <div class="col-md-12">
+                            <input type="password" name="password2" class="form-control"
+                                   placeholder="Repita la contraseña" required/>
+                        </div>
+                    </div>
+                    {#                    <div class="checkbox checkbox-css m-b-30">#}
+                    {#                        <div class="checkbox checkbox-css m-b-30">#}
+                    {#                            <input type="checkbox" id="agreement_checkbox" value="">#}
+                    {#                            <label for="agreement_checkbox">#}
+                    {#                                By clicking Sign Up, you agree to our <a href="javascript:;">Terms</a> and that you have#}
+                    {#                                read our <a href="javascript:;">Data Policy</a>, including our <a href="javascript:;">Cookie#}
+                    {#                                Use</a>.#}
+                    {#                            </label>#}
+                    {#                        </div>#}
+                    {#                    </div>#}
+                    <div class="register-buttons">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Registrarme</button>
+                    </div>
+                    <div class="m-t-20 m-b-40 p-b-40 text-inverse">
+                        Ya está registrado? Click <a href="{% url 'login' %}">aquí</a> para acceder.
+                    </div>
+                    <hr/>
+                    <p class="text-center">
+                        Despacho Provincial de Carga Camagüey <span class="year"></span>
+                    </p>
+                </form>
+            </div>
+            <!-- end register-content -->
+        </div>
+        <!-- end right-content -->
+    </div>
+    <!-- end register -->
+
+
+    <!-- end page container -->
+{% endblock %}
+
+
+
+<!-- ================== BEGIN BASE JS ================== -->
+
+<!-- ================== END BASE JS ================== -->
+
+<script>
+    {% block scriptlevel %}
+
+    {% endblock %}
+</script>
+
+

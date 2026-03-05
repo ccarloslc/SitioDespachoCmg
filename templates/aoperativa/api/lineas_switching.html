@@ -1,0 +1,596 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div x-data="lineasswitching" x-init="initTable()">
+        <div class="row">
+            <div class="col-lg-2">
+                <div class="panel panel-inverse">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">Filtros</h4>
+                        <div class="panel-heading-btn">
+                            <a href="javascript" class="btn btn-xs btn-icon btn-circle btn-default"
+                               data-click="panel-expand">
+                                <i class="fa fa-expand"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                               data-click="panel-collapse">
+                                <i class="fa fa-minus"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                               data-click="panel-remove">
+                                <i class="fa fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="d-flex flex-column justify-content-lg-between">
+                            <form class="d-flex flex-column" id="formulario">
+
+                                <div class="form-group row">
+                                    <div class="col-lg-12">
+                                        <div class="input-group" id="fecha-rango">
+                                            <input type="text" id="rfecha" name="rfecha" x-ref="rfecha"
+                                                   class="form-control"
+                                                   placeholder="click para seleccionar rango de fechas"/>
+                                            <span class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group m-b-15">
+                                    <select class="form-control" name="posicion" id="select-posicion"
+                                            x-model="posicion">
+                                    </select>
+                                </div>
+
+                                <div class="form-group m-b-15">
+                                    <select class="form-control" name="despachador" id="select-despachador"
+                                            x-model="despachador">
+                                    </select>
+                                </div>
+                                <div class="form-group m-b-15">
+                                    <select class="form-control" name="bestado" id="select-bestado" x-model="bestado">
+                                        <option selected value="">Bloques Abiertos y Cerrados</option>
+                                        <option value="0">Solo Bloques Abiertos</option>
+                                        <option value="1">Solo Bloques Cerrados</option>
+                                    </select>
+                                </div>
+                                <div class="form-group m-b-15">
+                                    <select class="form-control" name="btipo" id="select-btipo" x-model="btipo">
+                                        <option selected value="">Todos los Tipos</option>
+                                        <option value="13">Solo Apag&oacute;n</option>
+                                        <option value="0">Excluir Apag&oacute;n</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <button id="btnsubmit" type="submit"
+                                            class="btn btn-sm btn-primary m-b-15"
+                                            @click="refreshData(), isDisabled=false"
+											:disabled="loading"
+                                            x-bind:disabled="loading"
+                                            x-text="loading ? 'Cargando...' : 'Mostrar'">
+                                        Seleccionar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-10">
+                <div class="panel panel-inverse">
+                    <div class="panel-heading">
+                        <h4 class="panel-title"><span>Lineas Switching</span></h4>
+                        <div class="panel-heading-btn">
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                               data-click="panel-expand">
+                                <i class="fa fa-expand"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                               data-click="panel-collapse">
+                                <i class="fa fa-minus"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+
+                        <div class="d-flex justify-content-between">
+                            <button id="btnclear" type="reset"
+                                    class="btn btn-sm btn-secondary"
+                                    @click="clearHeaderFilters()">
+                                Limpiar Filtros
+                            </button>
+                            <button id="download-xlsx" type="button"
+                                    class="btn btn-sm btn-outline-success" 
+                                    @click="excelExport()">
+                                Exportar Excel
+                            </button>
+                        </div>
+                        <hr>
+
+
+                        <div style="display: flex; flex-direction: column; height: 75vh; margin: 0;">
+                            <div id="lineasswitching-table" style="flex: 1; min-height: 0;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/luxon/luxon.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/sheetjs/xlsx.mini.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+    <script defer src="{% static 'js/aoperativa/lineasswitshing.js' %}" type="module"></script>
+
+{% endblock %}
+{% block scriptlevel %}
+    
+        document.getElementById('rfecha').dispatchEvent(new Event('input'));
+        const {DateTime} = luxon;
+
+        $('#fecha-rango').daterangepicker({
+            opens: 'right',
+            format: 'DD/MM/YYYY',
+            separator: ' - ',
+            startDate: moment().subtract(1, 'days'),
+            endDate: moment(),
+            minDate: moment().subtract(365, 'days'),
+            maxDate: moment(),
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                '&Uacuteltimos 7 Dias': [moment().subtract(6, 'days'), moment()],
+                'Mes Actual': [moment().startOf('month'), moment().endOf('month')],
+            },
+            locale: {
+                applyLabel: 'Seleccionar',
+                cancelLabel: 'Cancelar',
+                fromLabel: 'Desde',
+                toLabel: 'Hasta',
+                customRangeLabel: 'Personalizar',
+                daysOfWeek: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+                monthNames: ['Enero', 'Frebrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto',
+                    'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                firstDay: 1
+            }
+        }, function (start, end) {
+            $('#fecha-rango input').val(start.format('YYYY-MM-DD') + ' -- ' + end.format('YYYY-MM-DD'));
+        });
+        $('#fecha-rango input').val(moment().format('YYYY-MM-DD') + ' -- ' + moment().format('YYYY-MM-DD'))
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('lineasswitching', () => ({
+                    //rawData: [],
+                    table: null,
+                    loading: false,
+                    error: null,
+                    porhorarios: true,
+                    mediciones: [],
+                    codigo: '',
+                    bestado: '',
+                    btipo: '',
+                    despachador: '',
+                    posicion: '',
+                    isDisabled: true,
+                    async fetchData() {
+                        try {
+                            const response = await fetch(`/aoperativa/switching/listado/api/?fechai=${(this.$refs.rfecha.value).slice(0, 10)}&fechaf=${(this.$refs.rfecha.value).slice(14, 24)}&bestado=${this.bestado}&btipo=${this.btipo}&despachador=${this.despachador}&posicion=${this.posicion}`);
+
+                            if (!response.ok) throw new Error("Network response was not ok");
+
+                            return await response.json();
+
+                        } catch (error) {
+                            console.error("Error loading data:", error);
+                            this.error = "Error al cargar los datos";
+                            return [];
+                        }
+                    },
+                    columns: [
+                        {
+                            title: "Desconectivo",
+                            field: "Desconectivo",
+                            headerFilter: "input",
+                            hozAlign: "center",
+                            //frozen: true
+                            width: "9%"
+                        },
+                        {
+                            title: "Relevador",
+                            field: "Relevador",
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Abierto",
+                            field: "Abierto",
+                            accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "",
+                            formatter: (cell) => {
+                                return cell.getValue() ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : ""
+                            },
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Cerrado",
+                            field: "Cerrado",
+                            accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "",
+                            formatter: (cell) => {
+                                return cell.getValue() !== '1900-01-01T00:00:00' ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : ""
+                            },
+                            headerFilter: "list",
+                            headerFilterParams: {
+                                values: {
+                                    '1900-01-01T00:00:00': "Abiertos",
+                                },
+                                //crearable: true
+                            },
+                            headerFilterFunc: "=",
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "T/A",
+                            field: "TarjetaAlto",
+                            hozAlign: "center",
+                            //frozen: true,
+                            width: "5%"
+                        },
+                        {
+                            title: "VLNum",
+                            field: "VLNum",
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Recerro",
+                            field: "Recerro",
+                            hozAlign: "center",
+                            //frozen: true,
+                            width: "5%"
+                        },
+                        {
+                            title: "MW",
+                            field: "MW",
+                            hozAlign: "center",
+                            width: "4%"
+                        },
+                        {
+                            title: "Observaciones",
+                            field: "Observaciones",
+                            hozAlign: "center",
+                            width: "40%",
+                            tooltip: true,
+							cellClick: function (e, cell) {
+                                const value = cell.getValue(),
+                                    cellElement = cell.getElement(), // Obtiene el elemento DOM de la celda
+                                    computedStyle = window.getComputedStyle(cellElement),
+                                    backgroundColor = computedStyle.backgroundColor;
+                                navigator.clipboard.writeText(value)
+                                    .then(() => {
+                                        // Cambiar temporalmente el color de fondo
+                                        cell.getElement().style.backgroundColor = "#d4edda"; // verde claro
+                                        cell.setValue('¡Copiado al portapapeles!')
+                                        cell.getElement().style.transition = "background-color 0.3s";
+
+                                        setTimeout(() => {
+                                            cell.getElement().style.backgroundColor = backgroundColor;
+                                            cell.setValue(value)
+                                        }, 500);
+                                    })
+                                    .catch(err => console.error("Error al copiar:", err));
+                            }
+                        },
+
+                    ],
+                    language: {
+                        "es-es":
+                            {
+                                "pagination":
+                                    {
+                                        "page_size":
+                                            "Páginas", // Cantidad de Páginas
+                                        "first":
+                                            "Primera", // Primer página
+                                        "first_title":
+                                            "Ir a la primera página", // Título del botón Primera
+                                        "last":
+                                            "Última", // Última página
+                                        "last_title":
+                                            "Ir a la última página", // Título del botón Última
+                                        "prev":
+                                            "Anterior", // Página anterior
+                                        "prev_title":
+                                            "Ir a la página anterior", // Título del botón Anterior
+                                        "next":
+                                            "Siguiente", // Página siguiente
+                                        "next_title":
+                                            "Ir a la página siguiente", // Título del botón Siguiente
+                                        "all":
+                                            "Todos", // Mostrar todos los registros
+                                        "counter":
+                                            {
+                                                "showing":
+                                                    "Mostrando",
+                                                "of":
+                                                    "de",
+                                                "rows":
+                                                    "filas",
+                                                "pages":
+                                                    "páginas",
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "headerFilters":
+                                    {
+                                        "default":
+                                            "Filtrar Columna",
+                                        "columns":
+                                            {
+                                                "name":
+                                                    "nombre de filtro"
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "columns":
+                                    {
+                                        "columns":
+                                            "Columnas", // Etiqueta para el menú de columnas
+                                    }
+                                ,
+                                "ajax":
+                                    {
+                                        "loading":
+                                            "Cargando", // Mensaje de carga
+                                        "error":
+                                            "Error", // Mensaje de error
+                                    }
+                                ,
+                                "groups":
+                                    {
+                                        "item":
+                                            "elemento", // Singular
+                                        "items":
+                                            "elementos", // Plural
+                                    }
+                                ,
+                                "select":
+                                    {
+                                        "rows":
+                                            {
+                                                "singular":
+                                                    "fila seleccionada", // Fila seleccionada
+                                                "plural":
+                                                    "filas seleccionadas", // Filas seleccionadas
+                                            }
+                                        ,
+                                        "columns":
+                                            {
+                                                "singular":
+                                                    "columna seleccionada", // Columna seleccionada
+                                                "plural":
+                                                    "columnas seleccionadas", // Columnas seleccionadas
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "edit":
+                                    {
+                                        "title":
+                                            "Editar", // Título del modal de edición
+                                        "button":
+                                            "Actualizar", // Botón de actualización
+                                        "submit":
+                                            "Aceptar", // Botón de aceptar
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "import":
+                                    {
+                                        "title":
+                                            "Importar", // Título del modal de importación
+                                        "fields":
+                                            {
+                                                "file":
+                                                    "Archivo", // Campo de archivo
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Importar", // Botón de importación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "export":
+                                    {
+                                        "title":
+                                            "Exportar", // Título del modal de exportación
+                                        "options":
+                                            "Opciones", // Opciones
+                                        "fields":
+                                            {
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Exportar", // Botón de exportación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "clipboard":
+                                    {
+                                        "copy":
+                                            "Copiar a portapapeles", // Copiar a portapapeles
+                                        "copied":
+                                            "Copiado a portapapeles", // Copiado a portapapeles
+                                        "paste":
+                                            "Pegar desde portapapeles", // Pegar desde portapapeles
+                                    }
+                                ,
+                                "print":
+                                    {
+                                        "title":
+                                            "Imprimir", // Título del modal de impresión
+                                        "submit":
+                                            "Imprimir", // Botón de impresión
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "download":
+                                    {
+                                        "loading":
+                                            "Descargando...", // Mensaje de descarga
+                                        "complete":
+                                            "Descarga completada", // Descarga completada
+                                    }
+                                ,
+                                "ajaxHeader":
+                                    "Cargando datos ...", // Mensaje de carga de datos AJAX
+                                "paginationSize":
+                                    "Tamaño de Página", // Etiqueta de tamaño de página
+                            }
+                        ,
+                    }
+                    ,
+                    async initTable() {
+                        this.table = new Tabulator("#lineasswitching-table", {
+                            renderHorizontal: "virtual",
+                            virtualDom: true,
+                            layout: "fitColumns",
+                            pagination: "local",
+                            paginationSize: 25,
+                            paginationSizeSelector: [10, 25, 50, 100, true],
+                            paginationCounter: "rows",
+                            data: [],
+                            columns: this.columns,
+                            locale: true,
+                            langs: this.language,
+                            groupBy: "Id_Bloque",
+                            groupHeader: function (value, count, data, group) {
+                                if (data[0].Estado === false) {
+                                    return DateTime.fromISO(data[0].Fecha).toFormat("yyyy-MM-dd HH:mm") + " --> " + data[0].Bnombre + "<span style='color:#d00; margin-left:10px;'>(" + count + " lineas)</span>";
+                                } else {
+                                    return DateTime.fromISO(data[0].Fecha).toFormat("yyyy-MM-dd HH:mm") + " --> " + data[0].Bnombre + "<span style='color:#d00; margin-left:10px;'>(" + count + " lineas)</span>" + " Causa: " + data[0].Causa + " Subcausa: " + data[0].Subcausa + " Fallada: " + data[0].Fallada;
+                                }
+                            },
+                        });
+                    }
+                    ,
+                    async refreshData() {
+                        this.loading = true;
+                        this.error = null;
+                        //this.updateFilterParams()
+                        try {
+                            const newData = await this.fetchData();
+                            await this.table.replaceData(newData.data);
+                        } catch (err) {
+                            console.error("Error al actualizar datos:", err);
+                            this.error = "Error al cargar los datos. Por favor, intente nuevamente.";
+                        } finally {
+                            this.loading = false;
+                        }
+                    }
+                    ,
+                    updateFilterParams() {
+                        if (this.table) {
+                            this.table.getColumn("Cerrado").updateDefinition({
+                                headerFilterParams: {
+                                    values: {
+                                        '1900-01-01T00:00:00': "Abiertos",
+                                    },
+                                    crearable: true
+                                }
+                            });
+                        }
+                    }
+                    ,
+                    // Limpiar solo filtros de encabezado
+                    clearHeaderFilters() {
+                        this.table.clearHeaderFilter();
+                    },
+                    //trigger download of data.xlsx file
+                    excelExport() {
+                        // Configuración de exportación mejorada
+                        const exportConfig = {
+                            sheetName: this.codigo,
+                            columnGroups: false, // No incluir grupos de columnas
+                            columnCalcs: false, // No incluir cálculos de columnas
+                            processCell: (cell) => {
+                                const field = cell.getField();
+                                const value = cell.getValue();
+
+
+                                // Procesamiento especial para la columna de fecha
+                                if ((field === "Abierto") || (field === "Cerrado")) {
+                                    // Determinar si es Date, timestamp o string ISO
+                                    let date;
+                                    if (value instanceof Date) {
+                                        date = DateTime.fromISO(value);
+                                    } else if (typeof value === 'number') {
+                                        date = DateTime.fromISO(value);
+
+                                    } else if (typeof value === 'string') {
+                                        // Intentar parsear diferentes formatos de fecha
+                                        if (value.includes('T')) {
+                                            date = DateTime.fromISO(value);
+                                        } else {
+                                            // Asumir que ya está en el formato correcto
+                                            return value;
+                                        }
+                                    } else {
+                                        return value;
+                                    }
+
+                                    // Formatear a "YYYY-MM-DD HH:mm:ss"
+                                    return date.toFormat('YYYY-MM-DD HH:mm:ss');
+                                }
+
+                                // Formatear números con 2 decimales
+                                if (['MW',].includes(field)) {
+                                    return typeof value === 'number' ? value.toFixed(1) : value;
+                                }
+                                return value;
+                            }
+                        };
+                        // Generar nombre de archivo
+                        const filename = `Switching_${this.$refs.rfecha.value}.xlsx`;
+
+                        // Ejecutar la exportación
+                        this.table.download("xlsx", filename, exportConfig);
+                    }
+                    ,
+                })
+            )
+            ;
+        })
+        ;
+    
+{% endblock %}

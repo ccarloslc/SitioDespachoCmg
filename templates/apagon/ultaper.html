@@ -1,0 +1,161 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+Circuitos con Servicio
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/css/rowGroup.dataTables.min.css' %}"
+          rel="stylesheet"/>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">D&eacuteficit - Circuitos con servicio - Ciudad (<span id="sum_mw_ci"></span> MW)</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i class="fa fa-times"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table id="table-ciudad"
+                           class="table table-striped table-bordered table-td-valign-middle table-responsive display"
+                           style="width: 100%">
+                        <thead>
+                        <tr>
+                            <th class="text-center" style="width: 1%">#</th>
+                            <th class="dtrg-group text-center" style="width: 5%">Bloque</th>
+                            <th class="text-center">Codigo SUB</th>
+                            <th class="text-center">Circuito</th>
+                            <th class="text-center">Fecha &uacute;ltimo cierre</th>
+                            <th class="text-center">Con Servicio <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">&Uacute;ltima afectaci&oacute;n <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">Carga</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Bloque</th>
+                            <th class="dtsearch text-center">Circuito</th>
+                            <th class="dtsearch text-center">Codigo SUB</th>
+                            <th class="text-center">Fecha Ultimo Cierre</th>
+                            <th class="text-center">Con Servicio <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">&Uacute;ltima afectaci&oacute;n <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">Carga</th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <template id="template-ciudad">
+                        <tr>
+                            <td class="id"></td>
+                            <td class="bloque"></td>
+                            <td class="codigosub"></td>
+                            <td class="circuitop"></td>
+                            <td class="fecha"></td>
+                            <td class="tiempo"></td>
+                            <td class="tiempoua"></td>
+                            <td class="carga"></td>
+                        </tr>
+                    </template>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">D&eacuteficit - Circuitos con servicio - Campo (<span id="sum_mw_ca"></span> MW)</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i class="fa fa-times"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table id="table-campo"
+                           class="table table-striped table-bordered table-td-valign-middle table-responsive display"
+                           style="width: 100%">
+                        <thead>
+                        <tr>
+                            <th class="text-center" style="width: 1%">#</th>
+                            <th class="dtrg-group text-center" style="width: 5%">Bloque</th>
+                            <th class="text-center">Codigo SUB</th>
+                            <th class="text-center">Circuito</th>
+                            <th class="text-center">Fecha &uacute;ltimo cierre</th>
+                            <th class="text-center">Con Servicio <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">&Uacute;ltima afectaci&oacute;n <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">Carga</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Bloque</th>
+                            <th class="dtsearch text-center">Circuito</th>
+                            <th class="dtsearch text-center">Codigo SUB</th>
+                            <th class="text-center">Fecha &uacute;ltimo cierre</th>
+                            <th class="text-center">&Uacute;ltima afectaci&oacute;n <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">Con servicio <small>(dd:HH:mm)</small></th>
+                            <th class="text-center">Carga</th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <template id="template-campo">
+                        <tr>
+                            <td class="id"></td>
+                            <td class="bloque"></td>
+                            <td class="codigosub"></td>
+                            <td class="circuito33"></td>
+                            <td class="fecha"></td>
+                            <td class="tiempo"></td>
+                            <td class="tiempoua"></td>
+                            <td class="carga"></td>
+                        </tr>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+{#    <script src="{% static 'v4.6/assets/plugins/pdfmake/build/pdfmake.min.js' %}"></script>#}
+{#    <script src="{% static 'v4.6/assets/plugins/pdfmake/build/vfs_fonts.js' %}"></script>#}
+    <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/js/dataTables.rowGroup.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script defer src="{% static 'js/apagon/ultaper.js' %}" type="module"></script>
+{% endblock %}

@@ -1,0 +1,674 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div x-data="tiempoabtocerrado" x-init="initTable()">
+        <div class="row">
+            <div class="col-lg-2">
+                <div class="panel panel-inverse">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">Filtros</h4>
+                        <div class="panel-heading-btn">
+                                                       
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                               data-click="panel-collapse">
+                                <i class="fa fa-minus"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                               data-click="panel-remove">
+                                <i class="fa fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="d-flex flex-column justify-content-lg-between">
+                            <form class="d-flex flex-column" id="formulario">
+
+                                <div class="form-group row">
+                                    <div class="col-lg-12">
+                                        <div class="input-group" id="fecha-rango">
+                                            <input type="text" id="rfecha" name="rfecha" x-ref="rfecha"
+                                                   class="form-control"
+                                                   placeholder="click para seleccionar rango de fechas"/>
+                                            <span class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <button id="btnsubmit" type="submit"
+                                            class="btn btn-sm btn-primary m-b-15"
+                                            @click="refreshData(), isDisabled=false"
+											:disabled="loading" 
+                                            x-bind:disabled="loading"
+                                            x-text="loading ? 'Cargando...' : 'Obtener Datos'"
+											>
+                                        
+                                    </button>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-10">
+                <div class="panel panel-inverse">
+                    <div class="panel-heading">
+                        <h4 class="panel-title"><span>Tiempos  de Afectaci&oacute;n y con Servicio</span></h4>
+                        <div class="panel-heading-btn">
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                               data-click="panel-expand">
+                                <i class="fa fa-expand"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload" 
+                               @click="refreshData()">
+                                <i class="fa fa-redo"></i>
+                            </a>
+                            <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                               data-click="panel-collapse">
+                                <i class="fa fa-minus"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+
+                        <div class="d-flex justify-content-between">
+                            <button id="btnclear" type="reset"
+                                    class="btn btn-sm btn-secondary"
+                                    @click="clearHeaderFilters()">
+                                Limpiar Filtros
+                            </button>
+                            <button id="download-xlsx" type="button"
+                                    class="btn btn-sm btn-outline-success"
+                                    @click="excelExport()">
+                                Exportar Excel
+                            </button>
+                        </div>
+                        <hr>
+
+                        <div style="display: flex; flex-direction: column; height: 75vh; margin: 0;">
+                            <div id="tiempoabtocerrado-table" style="flex: 1; min-height: 0;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/luxon/luxon.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/sheetjs/xlsx.mini.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+    <script defer src="{% static 'js/apagon/tiempoabtocerrado.js' %}" type="module"></script>
+
+{% endblock %}
+{% block scriptlevel %}
+    
+        document.getElementById('rfecha').dispatchEvent(new Event('input'));
+        const {DateTime} = luxon;
+
+        $('#fecha-rango').daterangepicker({
+            opens: 'right',
+            locale: {
+                applyLabel: 'Seleccionar',
+                cancelLabel: 'Cancelar',
+                fromLabel: 'Desde',
+                toLabel: 'Hasta',
+                customRangeLabel: 'Personalizar',
+                daysOfWeek: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+                monthNames: [
+                    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+                ],
+                firstDay: 1,
+                format: 'DD/MM/YYYY'
+            },
+            startDate: moment().subtract(1, 'days'),
+            endDate: moment(),
+            minDate: moment().subtract(365, 'days'),
+            maxDate: moment(), // Corregido
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Últimos 7 Días': [moment().subtract(6, 'days'), moment()],
+                'Mes Actual': [moment().startOf('month'), moment().endOf('month')]
+            }
+        }, function (start, end) {
+            const formattedStart = start.format('YYYY-MM-DD');
+            const formattedEnd = end.format('YYYY-MM-DD');
+            $('#fecha-rango input').val(formattedStart + ' -- ' + formattedEnd);
+        });
+
+        // Establece valor inicial
+        $('#fecha-rango input').val(
+            moment().subtract(1, 'days').format('YYYY-MM-DD') + ' -- ' +
+            moment().format('YYYY-MM-DD')
+        );
+
+        function enteroatiempo(cellOrValue) {
+
+            const totalMin = (typeof cellOrValue === 'object' && cellOrValue.getValue)
+                ? cellOrValue.getValue()
+                : cellOrValue;
+
+            if (totalMin == null || isNaN(totalMin)) return "";
+
+            const dias = Math.floor(totalMin / (24 * 60));
+            const horas = Math.floor((totalMin % (24 * 60)) / 60);
+            const mins = totalMin % 60;
+
+            // Pad con 0 → HH:MM
+            const hh = String(horas).padStart(2, "0");
+            const mm = String(mins).padStart(2, "0");
+
+            // Opción 1: siempre mostrar días:horas:minutos
+            //return `${dias}, ${hh}:${mm}`;
+
+            // Opción 2: omitir días cuando sea 0
+            return dias > 0 ? `${dias}d ${hh}:${mm}` : `${hh}:${mm}`;
+
+        }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('tiempoabtocerrado', () => ({
+                    //rawData: [],
+                    table: null,
+                    loading: false,
+                    error: null,
+                    porhorarios: true,
+                    mediciones: [],
+                    codigo: '',
+                    bestado: '',
+                    btipo: '',
+                    despachador: '',
+                    posicion: '',
+                    isDisabled: true,
+                    async fetchData() {
+						this.loading = true
+                        try {
+                            const response = await fetch(`/apagon/tiempos/switching/api/?fechai=${(this.$refs.rfecha.value).slice(0, 10)}&fechaf=${(this.$refs.rfecha.value).slice(14, 24)}`);
+
+                            if (!response.ok) throw new Error("Network response was not ok");
+
+                            return await response.json();
+
+                        } catch (error) {
+                            console.error("Error loading data:", error);
+                            this.error = "Error al cargar los datos";
+                            return [];
+							
+                        } finally {
+                            this.loading = false
+                        }
+                    },
+                    columns: [
+                        {
+                            title: "Desconectivo",
+                            field: "Desconectivo",
+                            headerFilter: "input",
+                            hozAlign: "center",
+                            //frozen: true
+                            width: "9%"
+                        },
+                        {
+                            title: "Nombre",
+                            field: "Nombre",
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Abierto",
+                            field: "Abierto",
+                            accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "",
+                            formatter: (cell) => {
+                                return cell.getValue() ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : ""
+                            },
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Cerrado",
+                            field: "Cerrado",
+                            accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "Abierto",
+                            formatter: (cell) => {
+                                return cell.getValue() !== '1900-01-01T00:00:00' ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : `<span class="badge bg-danger">Abierto</span>`
+                            },
+							headerFilter: "list",
+                            headerFilterFunc: "=",
+                            headerFilterParams: {
+                                values: {
+									"": "Todos",
+                                    '1900-01-01T00:00:00': "No Cerrados",
+                                },
+                            },
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "MW",
+                            field: "MW",
+                            hozAlign: "center",
+                            width: "5%"
+                        },
+                        {
+                            title: "TiempoAfectacion",
+                            field: "TiempoAfectacion",
+                            hozAlign: "center",
+                            formatter: function (cell) {
+                                return enteroatiempo(cell)
+                            },
+                            accessor: function (value, data) {
+                                return enteroatiempo(value)
+                            },
+                            //frozen: true,
+                            //width: "5%"
+                        },
+                        {
+                            title: "TiempoServicio",
+                            field: "TiempoServicio",
+                            formatter: function (cell) {
+                                let row = cell.getData();
+                                let inicio = new Date(row.TiempoServicio);
+                                let diffMs = inicio / 60;
+                                let fin = DateTime.fromISO(row.Cerrado);
+                                let hsf=(row.Cerrado !=='1900-01-01T00:00:00' && diffMs === 0)? (DateTime.now().diff(fin).milliseconds/1000/60).toFixed(0):cell
+                                return enteroatiempo(hsf)
+                            },
+                            accessor: function (value, data) {
+                                return enteroatiempo(value)
+                            },
+                            hozAlign: "center",
+                            //frozen: true
+                        },
+                        {
+                            title: "Horas Afectadas (h)",
+                            formatter: function (cell) {
+                                let row = cell.getData();
+                                let inicio = new Date(row.Abierto);
+                                let fin = row.Cerrado === '1900-01-01T00:00:00' ? new Date() : new Date(row.Cerrado);
+                                let diffMs = fin - inicio;
+                                if (isNaN(diffMs)) return "-";
+                                return `<span class="badge bg-danger">${(diffMs / (1000 * 60 * 60)).toFixed(0)}</span>`;
+                            },
+                            hozAlign: "center",
+                        },
+                        {
+                            title: "Horas Servidas (h)",
+                            formatter: function (cell) {
+                                let row = cell.getData();
+                                let inicio = new Date(row.TiempoServicio);
+                                let fin = DateTime.fromISO(row.Cerrado);
+                                //console.log(fin)
+                                let diffMs = inicio / 60;
+                                if (isNaN(diffMs)) return "-";
+                                let hsf=(row.Cerrado !=='1900-01-01T00:00:00' && diffMs === 0 )? (DateTime.now().diff(fin).milliseconds/1000/60/60):(diffMs)
+                                return `<span class="badge bg-success"><span class="text-dark">${hsf.toFixed(0)}</span></span>`;
+                            },
+                            hozAlign: "center",
+                        }
+                    ],
+                    language: {
+                        "es-es":
+                            {
+                                "pagination":
+                                    {
+                                        "page_size":
+                                            "Páginas", // Cantidad de Páginas
+                                        "first":
+                                            "Primera", // Primer página
+                                        "first_title":
+                                            "Ir a la primera página", // Título del botón Primera
+                                        "last":
+                                            "Última", // Última página
+                                        "last_title":
+                                            "Ir a la última página", // Título del botón Última
+                                        "prev":
+                                            "Anterior", // Página anterior
+                                        "prev_title":
+                                            "Ir a la página anterior", // Título del botón Anterior
+                                        "next":
+                                            "Siguiente", // Página siguiente
+                                        "next_title":
+                                            "Ir a la página siguiente", // Título del botón Siguiente
+                                        "all":
+                                            "Todos", // Mostrar todos los registros
+                                        "counter":
+                                            {
+                                                "showing":
+                                                    "Mostrando",
+                                                "of":
+                                                    "de",
+                                                "rows":
+                                                    "filas",
+                                                "pages":
+                                                    "páginas",
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "headerFilters":
+                                    {
+                                        "default":
+                                            "Filtrar Columna",
+                                        "columns":
+                                            {
+                                                "name":
+                                                    "nombre de filtro"
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "columns":
+                                    {
+                                        "columns":
+                                            "Columnas", // Etiqueta para el menú de columnas
+                                    }
+                                ,
+                                "ajax":
+                                    {
+                                        "loading":
+                                            "Cargando", // Mensaje de carga
+                                        "error":
+                                            "Error", // Mensaje de error
+                                    }
+                                ,
+                                "groups":
+                                    {
+                                        "item":
+                                            "elemento", // Singular
+                                        "items":
+                                            "elementos", // Plural
+                                    }
+                                ,
+                                "select":
+                                    {
+                                        "rows":
+                                            {
+                                                "singular":
+                                                    "fila seleccionada", // Fila seleccionada
+                                                "plural":
+                                                    "filas seleccionadas", // Filas seleccionadas
+                                            }
+                                        ,
+                                        "columns":
+                                            {
+                                                "singular":
+                                                    "columna seleccionada", // Columna seleccionada
+                                                "plural":
+                                                    "columnas seleccionadas", // Columnas seleccionadas
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "edit":
+                                    {
+                                        "title":
+                                            "Editar", // Título del modal de edición
+                                        "button":
+                                            "Actualizar", // Botón de actualización
+                                        "submit":
+                                            "Aceptar", // Botón de aceptar
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "import":
+                                    {
+                                        "title":
+                                            "Importar", // Título del modal de importación
+                                        "fields":
+                                            {
+                                                "file":
+                                                    "Archivo", // Campo de archivo
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Importar", // Botón de importación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "export":
+                                    {
+                                        "title":
+                                            "Exportar", // Título del modal de exportación
+                                        "options":
+                                            "Opciones", // Opciones
+                                        "fields":
+                                            {
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Exportar", // Botón de exportación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "clipboard":
+                                    {
+                                        "copy":
+                                            "Copiar a portapapeles", // Copiar a portapapeles
+                                        "copied":
+                                            "Copiado a portapapeles", // Copiado a portapapeles
+                                        "paste":
+                                            "Pegar desde portapapeles", // Pegar desde portapapeles
+                                    }
+                                ,
+                                "print":
+                                    {
+                                        "title":
+                                            "Imprimir", // Título del modal de impresión
+                                        "submit":
+                                            "Imprimir", // Botón de impresión
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "download":
+                                    {
+                                        "loading":
+                                            "Descargando...", // Mensaje de descarga
+                                        "complete":
+                                            "Descarga completada", // Descarga completada
+                                    }
+                                ,
+                                "ajaxHeader":
+                                    "Cargando datos ...", // Mensaje de carga de datos AJAX
+                                "paginationSize":
+                                    "Tamaño de Página", // Etiqueta de tamaño de página
+                            }
+                        ,
+                    }
+                    ,
+                    async initTable() {
+                        this.table = new Tabulator("#tiempoabtocerrado-table", {
+                            renderHorizontal: "virtual",
+                            virtualDom: true,
+                            layout: "fitColumns",
+                            pagination: "local",
+                            paginationSize: 25,
+                            paginationSizeSelector: [10, 25, 50, 100, true],
+                            paginationCounter: "rows",
+                            data: [],
+                            columns: this.columns,
+                            locale: true,
+                            langs: this.language,
+                            initialSort: [
+                                {column: "Desconectivo", dir: "asc"},
+                                {column: "Abierto", dir: "asc"}
+                            ],
+                            groupBy: "Desconectivo",
+                            groupHeader: function (value, count, data, group) {
+                                // Calcular la suma de MW en este grupo
+                                let rows = group.getRows();
+                                let tiempoAfect = 0;
+                                let tiempoServ = 0;
+
+                                rows.forEach(row => {
+                                    tiempoAfect += parseFloat(row.getData().TiempoAfectacion || 0);
+                                    tiempoServ += parseFloat(row.getData().TiempoServicio || 0);
+                                });
+
+                                return `${value} <span style="color:red; font-weight:bold;">(Tiempo Total Afectado : ${enteroatiempo(tiempoAfect)})</span>
+                                                <span style="color:green; font-weight:bold;">(Tiempo Total Servido : ${enteroatiempo(tiempoServ)})</span>`;
+                            }
+                        });
+                    }
+                    ,
+                    async refreshData() {
+                        this.loading = true;
+                        this.error = null;
+                        //this.updateFilterParams()
+                        try {
+                            const newData = await this.fetchData();
+                            await this.table.replaceData(newData.lista);
+                            //console.log(newData.lista)
+                        } catch (err) {
+                            console.error("Error al actualizar datos:", err);
+                            this.error = "Error al cargar los datos. Por favor, intente nuevamente.";
+                        } finally {
+                            this.loading = false;
+                        }
+                    }
+                    ,
+                    updateFilterParams() {
+                        if (this.table) {
+                            this.table.getColumn("Cerrado").updateDefinition({
+                                headerFilterParams: {
+                                    values: {
+                                        '1900-01-01T00:00:00': "Abiertos",
+                                    },
+                                    crearable: true
+                                }
+                            });
+                        }
+                    }
+                    ,
+                    // Limpiar solo filtros de encabezado
+                    clearHeaderFilters() {
+                        this.table.clearHeaderFilter();
+                    },
+                    //trigger download of data.xlsx file
+                    excelExport() {
+                        // Obtener los grupos de la tabla
+                        const groups = this.table.getGroups();
+
+                        // Crear un arreglo para los datos de exportación
+                        const exportData = [];
+
+                        // Recorrer cada grupo
+                        groups.forEach(group => {
+                            const groupKey = group.getKey();
+                            const groupRows = group.getRows();
+
+                            // Calcular los totales del grupo
+                            let tiempoAfectTotal = 0;
+                            let tiempoServTotal = 0;
+
+                            groupRows.forEach(row => {
+                                const rowData = row.getData();
+                                tiempoAfectTotal += parseFloat(rowData.TiempoAfectacion) || 0;
+                                tiempoServTotal += parseFloat(rowData.TiempoServicio) || 0;
+                            });
+
+                            // Crear la fila de encabezado del grupo con los totales
+                            const groupHeader = {
+                                Desconectivo: `${groupKey} (Tiempo Total Afectado : ${enteroatiempo(tiempoAfectTotal)}) (Tiempo Total Servido : ${enteroatiempo(tiempoServTotal)})`,
+                                Nombre: "",
+                                Abierto: "",
+                                Cerrado: "",
+                                MW: "",
+                                TiempoAfectacion: "",
+                                TiempoServicio: ""
+                            };
+
+                            // Agregar el encabezado del grupo
+                            exportData.push(groupHeader);
+
+                            // Agregar cada fila del grupo con formato adecuado
+                            groupRows.forEach(row => {
+                                const rowData = row.getData();
+
+                                // Formatear fechas y tiempos
+                                const formattedRow = {
+                                    Desconectivo: rowData.Desconectivo,
+                                    Nombre: rowData.Nombre,
+                                    Abierto: rowData.Abierto ? DateTime.fromISO(rowData.Abierto).toFormat("yyyy-MM-dd HH:mm") : "",
+                                    Cerrado: rowData.Cerrado === '1900-01-01T00:00:00' ? "Abierto" :
+                                        rowData.Cerrado ? DateTime.fromISO(rowData.Cerrado).toFormat("yyyy-MM-dd HH:mm") : "",
+                                    MW: rowData.MW,
+                                    TiempoAfectacion: enteroatiempo(rowData.TiempoAfectacion),
+                                    TiempoServicio: enteroatiempo(rowData.TiempoServicio)
+                                };
+
+                                exportData.push(formattedRow);
+                            });
+                        });
+
+                        // Crear el libro de Excel
+                        const workbook = XLSX.utils.book_new();
+                        const worksheet = XLSX.utils.json_to_sheet(exportData, {
+                            header: ["Desconectivo", "Nombre", "Abierto", "Cerrado", "MW", "TiempoAfectacion", "TiempoServicio"],
+                            skipHeader: false
+                        });
+
+                        // Ajustar el ancho de las columnas
+                        const colWidths = [
+                            {wch: 50}, // Desconectivo
+                            {wch: 20}, // Nombre
+                            {wch: 20}, // Abierto
+                            {wch: 20}, // Cerrado
+                            {wch: 10}, // MW
+                            {wch: 20}, // TiempoAfectacion
+                            {wch: 20}  // TiempoServicio
+                        ];
+                        worksheet['!cols'] = colWidths;
+
+                        // Agregar estilo al encabezado del grupo
+                        if (!worksheet['!rows']) worksheet['!rows'] = [];
+                        exportData.forEach((row, index) => {
+                            if (row.Nombre === "" && row.Abierto === "") {
+                                if (!worksheet['!rows'][index]) worksheet['!rows'][index] = {};
+                                worksheet['!rows'][index].style = {
+                                    fill: {fgColor: {rgb: "FFD3D3D3"}},
+                                    font: {bold: true}
+                                };
+                            }
+                        });
+
+                        XLSX.utils.book_append_sheet(workbook, worksheet, "Tiempos");
+
+                        // Generar nombre de archivo
+                        const filename = `Tiempos Afectacion y Servicio - ${this.$refs.rfecha.value}.xlsx`;
+
+                        // Descargar el archivo
+                        XLSX.writeFile(workbook, filename);
+                    }
+                    ,
+                })
+            )
+            ;
+        })
+        ;
+    
+{% endblock %}

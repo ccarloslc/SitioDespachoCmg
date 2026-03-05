@@ -1,0 +1,61 @@
+{% load custom_tags %}
+<table id="resumen-tiempos" class="table table-bordered" style="width: 100%">
+    <thead>
+    <tr>
+        <th>#</th>
+        <th>Bloque</th>
+        <th>Zona</th>
+        <th>Circuito</th>
+		<th colspan="3" class="text-center">P <small>(curva m&aacute;xima en MW)</small></th>
+        <th>Tiempo Abierto</th>
+        <th>Tiempo Servido</th>
+    </tr>
+	    <tr>
+        <th colspan="4"></th>
+        <th style="width: 5%">Madrugada</th>
+        <th style="width: 5%">D&iacute;a</th>
+        <th style="width: 5%">Pico</th>
+        <th colspan="3"></th>
+    </tr>
+    </thead>
+    <tfoot style="display: table-header-group">
+    <tr>
+        <th></th>
+        <th class="dtsearch">Bloque</th>
+        <th class="dtsearch">Zona</th>
+        <th class="dtsearch">Circuito</th>
+        <th colspan="5"></th>
+    </tr>
+    </tfoot>
+    <tbody>
+    {% for result in results %}
+        <tr>
+            <td>{{ result.row_id }}</td>
+            <td>{{ result.bloque }}</td>
+            <td>{{ result.circuito33 }}</td>
+                        <td style="width: 12%">{% if result.estado == 'A' %}
+                <div class="d-flex justify-content-between">
+                    <span>{{ result.circuito }}</span>
+                    <div class="d-flex align-items-start estados">
+                        <i class="fa fa-circle fa-fw text-green mr-0 f-s-8"></i>
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="d-flex justify-content-between">
+                    <span>{{ result.circuito }}</span>
+                    <div class="d-flex align-items-start estados">
+                        <i class="fa fa-circle fa-fw text-red mr-0 f-s-8 "></i>
+                    </div>
+                </div>
+            {% endif %}
+            </td>
+			<td>{{ result.madrugada }}</td>
+            <td>{{ result.dia }}</td>
+            <td>{{ result.pico }}</td>
+            <td>{{ result.sumtiempo_a|tiempo }}</td>
+            <td>{{ result.tiempo_c|tiempo }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

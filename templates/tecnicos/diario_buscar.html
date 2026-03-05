@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-repeat"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Diario Técnico de Guardia</h4>
+        </div>
+        <div class="panel-body">
+
+            <div class="table-responsive">
+                <table class="table table-striped m-b-0">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Técnico</th>
+                        <th>Fecha</th>
+                        {#                        <th>Fechapc</th>#}
+                        {#                        <th>actualizado</th>#}
+                        <th>Observación</th>
+                        <td colspan="2" width="1%"><a href="{% url 'diario_crear' %}"
+                                                      class="btn btn-primary btn-block m-r-2">Crear Diario</a></td>
+                    </tr>
+                    </thead>
+                    <tbody id="resultado-busqueda">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- end panel -->
+
+    <div id="paginado">
+
+
+    </div>
+
+
+{% endblock %}
+
+
+
+<script>
+    {% block scriptlevel %}
+
+        let endpoint = '/busqueda/diario/';
+        $(function () {
+            $('#buscar').on('click', function () {
+                $.ajax({
+                    type: 'GET',
+                    url: endpoint,
+                    dataType: 'html',
+                    data: {
+                        'texto-buscado': $('#buscado').val()
+                    },
+                    success: searchSuccess,
+                    error: function (error_data) {
+                        console.log('error');
+                        console.log(error_data)
+                    }
+                });
+
+                function searchSuccess(datos, textStatus, jqXHR) {
+                    $('#resultado-busqueda').html(datos);
+                }
+            })
+        });
+        function cargaDatos() {
+            $.ajax({
+                type: 'GET',
+                url: endpoint,
+                dataType: 'html',
+                data: {
+                    'texto-buscado': $('#buscado').val()
+                },
+                success: searchSuccessI,
+                error: function (error_data) {
+                    console.log('error');
+                    console.log(error_data)
+                }
+            });
+
+            function searchSuccessI(datos, textStatus, jqXHR) {
+                $('#resultado-busqueda').html(datos);
+            }
+        }
+        cargaDatos()
+
+    {% endblock %}
+</script>

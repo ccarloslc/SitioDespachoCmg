@@ -1,0 +1,280 @@
+<div id="ap-actual-a" class="col-lg-6 p-0 custom-padding-sm custom-padding-md">
+    <div id="ap-actual-b" class="row panel panel-inverse mb-1">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacute;ficit - Rotaci&oacute;n por Bloques | A: {{ mws }} MW
+                &nbsp; C: {{ mwsc }} MW </h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+                   hx-get="{% url 'apagon:ap-actual-bloque' %}"
+                   hx-target="#ap-actual-a"
+                   hx-trigger="click"
+                   hx-swap="outerHTML"
+                ><i class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="row d-flex flex-column flex-md-row justify-content-between">
+        <!---->
+        <div class="flex-item-md">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">B1 | {{ mw_b1t }} MW</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-green-lighter text-black text-left">A</small><span>{{ mws_b1 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-red-lighter text-black">C</small><span>{{ mwsc_b1 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Circuitos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in bloques %}
+                            <tr>
+                                {% if b.bloque == 1 %}
+                                    <td class="d-flex justify-content-around">
+                                        {% if b.estado == 1 %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-green-lighter text-black">A</small>
+                                        {% else %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-red-lighter text-black">C</small>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="flex-item-md">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">B2 | {{ mw_b2t }} MW</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-green-lighter text-black text-left">A</small><span>{{ mws_b2 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-red-lighter text-black">C</small><span>{{ mwsc_b2 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Circuitos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in bloques %}
+                            <tr>
+                                {% if b.bloque == 2 %}
+                                    <td class="d-flex justify-content-around">
+                                        {% if b.estado == 1 %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-green-lighter text-black">A</small>
+                                        {% else %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-red-lighter text-black">C</small>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="flex-item-md">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">B3 | {{ mw_b3t }} MW</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-green-lighter text-black text-left">A</small><span>{{ mws_b3 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-red-lighter text-black">C</small><span>{{ mwsc_b3 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Circuitos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in bloques %}
+                            <tr>
+                                {% if b.bloque == 3 %}
+                                    <td class="d-flex justify-content-around">
+                                        {% if b.estado == 1 %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-green-lighter text-black">A</small>
+                                        {% else %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-red-lighter text-black">C</small>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="flex-item-md">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">B4 | {{ mw_b4t }} MW</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-green-lighter text-black text-left">A</small><span>{{ mws_b4 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-red-lighter text-black">C</small><span>{{ mwsc_b4 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Circuitos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in bloques %}
+                            <tr>
+                                {% if b.bloque == 4 %}
+                                    <td class="d-flex justify-content-around">
+                                        {% if b.estado == 1 %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-green-lighter text-black">A</small>
+                                        {% else %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-red-lighter text-black">C</small>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="flex-item-md">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">B5 | {{ mw_b5t }} MW</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-green-lighter text-black text-left">A</small><span>{{ mws_b5 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="d-flex justify-content-between"><small
+                                    class="label bg-red-lighter text-black">C</small><span>{{ mwsc_b5 }} MW</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">Circuitos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for b in bloques %}
+                            <tr>
+                                {% if b.bloque == 5 %}
+                                    <td class="d-flex justify-content-around">
+                                        {% if b.estado == 1 %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-green-lighter text-black">A</small>
+                                        {% else %}
+                                            {{ b.circuitop }}
+                                            <small class="label bg-red-lighter text-black">C</small>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>

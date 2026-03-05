@@ -1,0 +1,276 @@
+{% extends 'base3.html' %}
+{% load static %}
+<style>
+    .ancho {
+        width: 50%;
+    }
+</style>
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" />
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+    <!-- Alertas -->
+    {% include 'parciales/_alertas.html' %}
+    <!-- begin col-1 -->
+    <div id="stats-averias" class="row">
+        <div class="col-lg-4 col-md-6">
+        <div class="widget widget-stats {% if apagon.mwt_xc  > 0 %} bg-white {% else %} bg-gray {% endif %} text-inverse">
+			   
+			   <div class="stats-icon stats-icon-square bg-gradient-blue text-white ">
+                   <i class="fab fa-medapps"></i>
+                </div>
+                <div class="stats-content">
+                    <div class=" stats-title text-inverse-lighter">DÉFICIT DE GENERACIÓN</div>
+                    <div class=" stats-number row justify-content-xs-around">
+                        <div class="col col-lg-3 justify-content-xs-center ">
+                          <p class="mb-xs-0">{{ apagon.mwt_xc  }} <span class="small"> MW</span></p>
+
+                        </div>
+                        <div class="col-lg-4 justify-content-xs-center ">
+                          <p class="mb-xs-0">{{ apagon.cli_apag }}<span class="small"> Clientes</span></p>
+                         
+                        </div>
+                        <div class="col-lg-5 justify-content-xs-center ">
+                          <p class="mb-xs-0">{{ apagon.cir_apag }} <span class="small"> Circuitos</span></p>  
+
+                        </div>
+                        
+                </div>
+                <div class="stats-progress progress">
+                    <div id="progress-bar-ap" class="progress-bar" style="width: {{ porcmwapag }}%"></div>
+                </div>
+         <div class="stats-desc text-inverse-lighter"><span class="text-inverse-lighter"><b>MW Afectados: </b> En ciudad {{ mw_ciu_apa }} MW,
+                        en campo {{ mw_cam_apa }} MW. Por ciento total {{ porcmwapag }} % 
+                        de {{ total_mw_apab }} MW apagables.</span><br>
+                    <span class="text-inverse-lighter"> <b>Clientes afectados: </b> {{ cli_ciu_apa }} en ciudad y {{ cli_cam_apa }} en campo.</span><br>  
+                    <span class="text-inverse-lighter"> <b>Circuitos con servicio: </b> {{ ctos_con_serv }} de {{ ctos_tot }} en 
+                        total, para un {{ porc_ctos_con_serv }} %. </span><br> 
+                      <span class="text-inverse-lighter"> <b>Clientes con servicio: </b> {{ clie_con_serv }} de {{ clie_tot }} en 
+                          total, para un {{ porc_clie_con_serv }} %.</span>  
+                </div>
+                <div class="stats-link">
+                    <a href="{% url 'apagon:actual' %}">Listado <i
+                            class="fa fa-arrow-alt-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        </div>
+        <!-- end col-1 -->
+        <!-- begin col-2 -->
+        <div class="col-lg-2 col-md-6">
+            <div class="widget widget-stats bg-gradient-teal">
+                <div class="stats-icon"><i class="fa fa-link"></i></div>
+                
+                    <div class="stats-info">
+                    <h4>AVERÍAS PENDIENTES</h4>
+                        <p id="p-averias"></p>
+                    </div>
+
+                <div class="stats-link">
+                    <a href="{% url 'averias_listar' %}">Listado <i class="fa fa-arrow-alt-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <!-- end col-3 -->
+        <!-- begin col-3 -->
+        <div class="col-lg-2 col-md-6">
+            <div class="widget widget-stats bg-gradient-orange">
+                <div class="stats-icon"><i class="fa fa-link"></i>
+                </div>
+                <div class="stats-info">
+                <h4>AVERÍAS SOLUCIONADAS</h4>
+                     <p id="s-averias"></p>         
+                </div>
+                
+                
+                <div class="stats-link">
+                    <a href="{% url 'averias_solucionadas_listar' %}">Listado <i
+                            class="fa fa-arrow-alt-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <!-- end col-3 -->
+        <!-- begin col-3 -->
+        <div class="col-lg-2 col-md-6">
+            <div class="widget widget-stats bg-indigo">
+                <div class="stats-icon"><i class="fa fa-link"></i></div>
+                <div class="stats-info">
+                    
+                    <h4>AVERÍAS CANCELADAS</h4>
+                        <p id="c-averias"></p>
+                                       
+                </div>
+                <div class="stats-link">
+                    <a href="{% url 'averias_canceladas_listar' %}">Listado <i
+                            class="fa fa-arrow-alt-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <div class="widget widget-stats bg-white text-inverse">
+                <div class="stats-icon stats-icon-square bg-gradient-blue text-white"><i
+                        class="ion ion-ios-analytics"></i></div>
+                <div class="stats-content">
+                    <div class="stats-title text-inverse-lighter">TOTAL DE AVERÍAS</div>
+                    <div id="t-averias" class="stats-number"></div>
+                    <div class="stats-progress progress">
+                        <div id="progress-bar-av" class="progress-bar"></div>
+                    </div>
+                    <div class="stats-desc text-inverse-lighter">Solucionadas un (<span class="text-inverse-lighter"
+                                                                                        id="a_por"></span>)
+                    </div>
+
+                    <div class="stats-link">
+                        <a href="{% url 'averias_listar' %}">Listado <i class="fa fa-arrow-alt-circle-right"></i></a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-6 ui-sortable">
+        
+            <div class="panel panel-inverse" data-sortable-id="table-basic-4">
+                <!-- begin panel-heading -->
+                <div class="panel-heading ui-sortable-handle">
+                <h4 class="panel-title">Diario de los últimos tres días</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                           data-click="panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i
+                                class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i
+                                class="fa fa-times"></i></a>
+                    </div>
+                    
+                </div>
+                <!-- end panel-heading -->
+                <!-- begin panel-body -->
+                <div class="panel-body">
+                    <!-- begin table-responsive -->
+                    <table id="data-table-inicio" class="table table-responsive" style="width:100%">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="text-nowrap">Tecnico</th>
+                            <th class="text-nowrap width-90">Fecha</th>
+                            <th class="text-nowrap width-500" data-orderable="false">Observación</th>
+                        </tr>
+                        </thead>
+
+                    </table>
+                </div>
+                <!-- end table-responsive -->
+                <!-- end panel-body -->
+            </div>
+        </div>
+        <div class="col-lg-6 ui-sortable">
+            <div class="panel panel-inverse" data-sortable-id="table-basic-4">
+                <!-- begin panel-heading -->
+                <div class="panel-heading ui-sortable-handle">
+                <h4 class="panel-title">Averias de la última semana</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a id="recargar-valores" href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                           data-click="panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i
+                                class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i
+                                class="fa fa-times"></i></a>
+                    </div>
+                    
+                </div>
+                <!-- end panel-heading -->
+                <!-- begin panel-body -->
+                <div class="panel-body">
+                    <!-- begin table-responsive -->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th nowrap="">Estado</th>
+                                <th nowrap="">Lugar</th>
+                                <th nowrap="">Fecha</th>
+                                {#                                <th nowrap="">Tecnico</th>#}
+                                <th nowrap="">Observación</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% if averias %}
+                                {% for a in averias %}
+                                    <tr>
+                                        <td>{{ a.folio }}</td>
+                                        <td class="with-btn"><span>{{ a.estado_id }}</span></td>
+                                        <td nowrap >{{ a.lugar.nombre }}</td>
+                                        <td nowrap >{{ a.fechatg | date:'Y-m-d H:i' }}</td>
+                                        {#                                        <td>{{ a.recepcionadopor }}</td>#}
+                                        <td>{{ a.descripcion }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- end table-responsive -->
+                </div>
+                <!-- end panel-body -->
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %} "></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %} "></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %} "></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %} "></script>
+    <script src="{% static 'js/inicio.js' %} " ></script>
+{% endblock %}
+
+<script>
+    {% block scriptlevel %}
+        let usuario = '{{ request.user }}';
+        let grupo = '{{ request.user.groups.all }}';
+        {#let grupo_tec = '{{ request.user.groups.all }}'.substring(25, 33);#}
+
+        let estado = document.querySelectorAll("tbody tr td");
+        let lugar = '';
+        for (let i = 0, l = estado.length; i < l; i++) {
+            lugar = estado[i].querySelector("span");
+            if (estado[i].innerText === "1") {
+                lugar.className = 'label bg-red-lighter text-black';
+                lugar.innerText = 'Pendiente';
+            } else if (estado[i].innerText === "2") {
+                lugar.className = 'label bg-green-lighter text-black';
+                lugar.innerText = 'Solucionada';
+            } else if (estado[i].innerText === "3") {
+                lugar.className = 'label bg-orange-lighter text-black';
+                lugar.innerText = 'Cancelada';
+            }
+        }
+
+        //Carga los datos de la página de inicio//
+
+        datos_inicio(usuario,grupo);
+
+    {% endblock %}
+
+</script>

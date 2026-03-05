@@ -1,0 +1,64 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="panel panel-inverse">
+
+        <div class="panel-heading">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                    {#                   data-click="panel-reload">#}
+                    <i class="fa fa-redo recargar-panel"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Listado de Averías Solucionadas</h4>
+        </div>
+
+
+        <div class="panel-body">
+
+            <table class="table table-bordered crud-table">
+                <thead>
+                <tr>
+                    <th>Cto. 33 kV</th>
+                    <th>Cto. Prim</th>
+                    <th>Abierto</th>
+                    <th>MW por curva</th>
+                    <th>Tiempo</th>
+                    <th>Zona Afectada</th>
+                </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+            </table>
+            <template id="crud-template">
+                <tr>
+                    <td class="cto_33KV"></td>
+                    <td class="cto_prim"></td>
+                    <td class="abierto"></td>
+                    <td class="mwc"></td>
+                    <td class="tiempo"></td>
+                    <td class="z_afect"></td>
+                </tr>
+            </template>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'js/apagon/apagados.js' %}"></script>
+{% endblock %}

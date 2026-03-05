@@ -1,0 +1,55 @@
+{% extends 'base3.html' %}
+
+{% block content %}
+    <div class="panel panel-inverse" x-data="{equipos:[]}"
+         x-init="equipos=await(await fetch('{% url "aoperativa:equipos-api" %}')).json()">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacuteficit - Actual &nbsp; <span></span></h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a @click="equipos=await(await fetch('{% url "aoperativa:equipos-api" %}')).json()" 
+                   class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+                   ><i
+                        class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <table id="data-table-actual"
+                   class="table table-striped table-bordered table-td-valign-middle table-responsive tabla1"
+                   style="width: 100%">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 1%">#</th>
+                    <th class="text-center" style="width: 3%">Equipo</th>
+                    <th class="text-center" style="width: 7%">Instalacion</th>
+                    <th class="text-center" style="width: 15%">Fecha</th>
+                    <th class="text-center" style="width: 15%">Introducido por</th>
+                    <th class="text-center" style="width: 10%"># Empresa</th>
+                    <th class="text-center" style="width: 10%"># Serie</th>
+                    <th class="text-center" style="width: 10%">Informado por</th>
+                </tr>
+                </thead>
+                <tbody>
+                <template x-for="equipo in equipos" :key="equipo.id_equipo">
+                    <tr>
+                        <td x-text="equipo.numaccion">1</td>
+                        <td x-text="equipo.equipo"></td>
+                        <td x-text="equipo.instalacion"></td>
+                        <td x-text="equipo.fecha"></td>
+                        <td x-text="equipo.introducidopor"></td>
+                        <td x-text="equipo.numemp"></td>
+                        <td x-text="equipo.noserie"></td>
+                        <td x-text="equipo.informadopor"></td>
+                    </tr>
+                </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

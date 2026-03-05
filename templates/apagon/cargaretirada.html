@@ -1,0 +1,233 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+    Carga Retirada
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/css/rowGroup.dataTables.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacuteficit - Carga Retirada</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+                   data-click="panel-reload"><i
+                        class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="row d-flex justify-content-center">
+                <div class="col-sm-12 col-lg-5 ">
+                    <div class="panel panel-inverse m-b-0">
+                        {% url 'apagon:cargaretirada' as actionurl %}
+                        {% include 'parciales/utils/datepicker.html' with actionurl=actionurl btntitle='Mostrar' btnact='Actualizar' %}
+                    </div>
+                </div>
+            </div>
+            <hr>
+
+            <table id="carga-ret" class="table table-responsive table-striped table-bordered table-td-valign-middle">
+                <thead>
+                <tr>
+                    <th style="width: 2%">#</th>
+                    <th class="w-auto">CodigoSub</th>
+                    <th style="width: 4%">H1</th>
+                    <th style="width: 4%">H2</th>
+                    <th style="width: 4%">H3</th>
+                    <th style="width: 4%">H4</th>
+                    <th style="width: 4%">H5</th>
+                    <th style="width: 4%">H6</th>
+                    <th style="width: 4%">H7</th>
+                    <th style="width: 4%">H8</th>
+                    <th style="width: 4%">H9</th>
+                    <th style="width: 4%">H10</th>
+                    <th style="width: 4%">H11</th>
+                    <th style="width: 4%">H12</th>
+                    <th style="width: 4%">H13</th>
+                    <th style="width: 4%">H14</th>
+                    <th style="width: 4%">H15</th>
+                    <th style="width: 4%">H16</th>
+                    <th style="width: 4%">H17</th>
+                    <th style="width: 4%">H18</th>
+                    <th style="width: 4%">H19</th>
+                    <th style="width: 4%">H20</th>
+                    <th style="width: 4%">H21</th>
+                    <th style="width: 4%">H22</th>
+                    <th style="width: 4%">H23</th>
+                    <th style="width: 4%">H24</th>
+                </tr>
+                </thead>
+
+                <tfoot>
+                <tr>
+                    <th colspan="2">{{ tdef.codigo }}</th>
+                    <th>{{ tdef.H01|floatformat:2 }}</th>
+                    <th>{{ tdef.H02|floatformat:2 }}</th>
+                    <th>{{ tdef.H03|floatformat:2 }}</th>
+                    <th>{{ tdef.H04|floatformat:2 }}</th>
+                    <th>{{ tdef.H05|floatformat:2 }}</th>
+                    <th>{{ tdef.H06|floatformat:2 }}</th>
+                    <th>{{ tdef.H07|floatformat:2 }}</th>
+                    <th>{{ tdef.H08|floatformat:2 }}</th>
+                    <th>{{ tdef.H09|floatformat:2 }}</th>
+                    <th>{{ tdef.H10|floatformat:2 }}</th>
+                    <th>{{ tdef.H11|floatformat:2 }}</th>
+                    <th>{{ tdef.H12|floatformat:2 }}</th>
+                    <th>{{ tdef.H13|floatformat:2 }}</th>
+                    <th>{{ tdef.H14|floatformat:2 }}</th>
+                    <th>{{ tdef.H15|floatformat:2 }}</th>
+                    <th>{{ tdef.H16|floatformat:2 }}</th>
+                    <th>{{ tdef.H17|floatformat:2 }}</th>
+                    <th>{{ tdef.H18|floatformat:2 }}</th>
+                    <th>{{ tdef.H19|floatformat:2 }}</th>
+                    <th>{{ tdef.H20|floatformat:2 }}</th>
+                    <th>{{ tdef.H21|floatformat:2 }}</th>
+                    <th>{{ tdef.H22|floatformat:2 }}</th>
+                    <th>{{ tdef.H23|floatformat:2 }}</th>
+                    <th>{{ tdef.H24|floatformat:2 }}</th>
+                </tr>
+                <tr>
+                    <th colspan="2">{{ tdaf.codigo }}</th>
+                    <th>{{ tdaf.H01|floatformat:2 }}</th>
+                    <th>{{ tdaf.H02|floatformat:2 }}</th>
+                    <th>{{ tdaf.H03|floatformat:2 }}</th>
+                    <th>{{ tdaf.H04|floatformat:2 }}</th>
+                    <th>{{ tdaf.H05|floatformat:2 }}</th>
+                    <th>{{ tdaf.H06|floatformat:2 }}</th>
+                    <th>{{ tdaf.H07|floatformat:2 }}</th>
+                    <th>{{ tdaf.H08|floatformat:2 }}</th>
+                    <th>{{ tdaf.H09|floatformat:2 }}</th>
+                    <th>{{ tdaf.H10|floatformat:2 }}</th>
+                    <th>{{ tdaf.H11|floatformat:2 }}</th>
+                    <th>{{ tdaf.H12|floatformat:2 }}</th>
+                    <th>{{ tdaf.H13|floatformat:2 }}</th>
+                    <th>{{ tdaf.H14|floatformat:2 }}</th>
+                    <th>{{ tdaf.H15|floatformat:2 }}</th>
+                    <th>{{ tdaf.H16|floatformat:2 }}</th>
+                    <th>{{ tdaf.H17|floatformat:2 }}</th>
+                    <th>{{ tdaf.H18|floatformat:2 }}</th>
+                    <th>{{ tdaf.H19|floatformat:2 }}</th>
+                    <th>{{ tdaf.H20|floatformat:2 }}</th>
+                    <th>{{ tdaf.H21|floatformat:2 }}</th>
+                    <th>{{ tdaf.H22|floatformat:2 }}</th>
+                    <th>{{ tdaf.H23|floatformat:2 }}</th>
+                    <th>{{ tdaf.H24|floatformat:2 }}</th>
+                </tr>
+                <tr>
+                    <th colspan="2">{{ total.codigo }}</th>
+                    <th>{{ total.H01|floatformat:2 }}</th>
+                    <th>{{ total.H02|floatformat:2 }}</th>
+                    <th>{{ total.H03|floatformat:2 }}</th>
+                    <th>{{ total.H04|floatformat:2 }}</th>
+                    <th>{{ total.H05|floatformat:2 }}</th>
+                    <th>{{ total.H06|floatformat:2 }}</th>
+                    <th>{{ total.H07|floatformat:2 }}</th>
+                    <th>{{ total.H08|floatformat:2 }}</th>
+                    <th>{{ total.H09|floatformat:2 }}</th>
+                    <th>{{ total.H10|floatformat:2 }}</th>
+                    <th>{{ total.H11|floatformat:2 }}</th>
+                    <th>{{ total.H12|floatformat:2 }}</th>
+                    <th>{{ total.H13|floatformat:2 }}</th>
+                    <th>{{ total.H14|floatformat:2 }}</th>
+                    <th>{{ total.H15|floatformat:2 }}</th>
+                    <th>{{ total.H16|floatformat:2 }}</th>
+                    <th>{{ total.H17|floatformat:2 }}</th>
+                    <th>{{ total.H18|floatformat:2 }}</th>
+                    <th>{{ total.H19|floatformat:2 }}</th>
+                    <th>{{ total.H20|floatformat:2 }}</th>
+                    <th>{{ total.H21|floatformat:2 }}</th>
+                    <th>{{ total.H22|floatformat:2 }}</th>
+                    <th>{{ total.H23|floatformat:2 }}</th>
+                    <th>{{ total.H24|floatformat:2 }}</th>
+                </tr>
+                </tfoot>
+                <tbody>
+                {% for cr in cargaret %}
+                    <tr>
+                        <td>{{ cr.id }}</td>
+                        <td>{{ cr.codigo }}</td>
+                        <td>{{ cr.H01 }}</td>
+                        <td>{{ cr.H02 }}</td>
+                        <td>{{ cr.H03 }}</td>
+                        <td>{{ cr.H04 }}</td>
+                        <td>{{ cr.H05 }}</td>
+                        <td>{{ cr.H06 }}</td>
+                        <td>{{ cr.H07 }}</td>
+                        <td>{{ cr.H08 }}</td>
+                        <td>{{ cr.H09 }}</td>
+                        <td>{{ cr.H10 }}</td>
+                        <td>{{ cr.H11 }}</td>
+                        <td>{{ cr.H12 }}</td>
+                        <td>{{ cr.H13 }}</td>
+                        <td>{{ cr.H14 }}</td>
+                        <td>{{ cr.H15 }}</td>
+                        <td>{{ cr.H16 }}</td>
+                        <td>{{ cr.H17 }}</td>
+                        <td>{{ cr.H18 }}</td>
+                        <td>{{ cr.H19 }}</td>
+                        <td>{{ cr.H20 }}</td>
+                        <td>{{ cr.H21 }}</td>
+                        <td>{{ cr.H22 }}</td>
+                        <td>{{ cr.H23 }}</td>
+                        <td>{{ cr.H24 }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/js/dataTables.rowGroup.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js' %}"></script>
+    <script defer src="{% static 'js/apagon/cargaretirada.js' %}" type="module"></script>
+{% endblock %}
+<script>
+    {% block scriptlevel %}
+        $.fn.datepicker.defaults.format = "yyyy-mm-dd";
+        let fechah = '{{request.GET.fecha}}';
+        if (fechah === '') {
+            fechah = moment().format('Y-M-D')
+        }
+        $('#divfecha').datepicker({
+            format: 'yyyy-mm-dd',
+            endDate: '1d',
+            language: "es",
+            todayHighlight: true,
+            todayBtn: true,
+            autoclose: true,
+        }).datepicker("setDate", fechah);
+    {% endblock %}
+</script>

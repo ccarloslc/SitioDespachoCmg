@@ -1,0 +1,27 @@
+{% for equipo in equipos %}
+    <tr>
+        <td class="textoCuerpoTabla align-middle">{{ forloop.counter }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.equipo }}</td>
+        <td class="textoCuerpoTabla p-4">
+            <a href="#"
+               @click="transf=await (await fetch('/aoperativa/equipo/api/{{ equipo.id_transformador }}/{{ equipo.id_eaequipo }}')).json()"
+               data-toggle="modal"
+               data-target="#transfModal"
+            ><h5><span class="badge badge-warning">
+                {% if equipo.instalacion == "0032" %}
+                    Almac&eacute;n
+                {% else %}
+                    {{ equipo.instalacion }}
+                {% endif %}
+            </span>
+            </h5>
+            </a>
+        </td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.fecha|date:"Y-m-d" }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.introducidapor }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.numemp }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.noserie }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.nombre_inf }}</td>
+        <td class="textoCuerpoTabla align-middle">{{ equipo.causapre }}</td>
+    </tr>
+{% endfor %}

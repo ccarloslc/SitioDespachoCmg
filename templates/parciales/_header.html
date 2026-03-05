@@ -1,0 +1,52 @@
+{% load static %}
+<div id="header" class="header navbar-default">
+    <!-- begin navbar-header -->
+    <div class="navbar-header">
+        <a href="{% url 'inicio' %}" class="navbar-brand"><span class="navbar-logo"><i class="ion-ios-flash fa-2x"></i></span>
+            <b
+                    class="mr-1">DPC</b> Camagüey</a>
+        <button type="button" class="navbar-toggle" data-click="sidebar-toggled">
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+        </button>
+    </div>
+    <!-- end navbar-header -->
+    <!-- begin header-nav -->
+    <ul class="navbar-nav navbar-right">
+        <li class="navbar-form">
+            <div class="input-group">
+              <input id="globalSearch" type="search" class="form-control" placeholder="Busqueda"/>
+                <a href="#" class="btn btn-search"><i class="ion-ios-search"></i></a>
+            </div>
+        </li>
+        <li class="dropdown navbar-user">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                {% if user.is_authenticated %}
+
+                {% endif %}
+                <div class="image image-icon bg-black text-grey-darker">
+                    <i class="fa fa-user"></i>
+                </div>
+                <span class="d-none d-md-inline">{{ user.first_name }} {{ user.last_name }}</span> <b class="caret"></b>
+            </a>
+            {% if user.is_authenticated %}
+                <div class="dropdown-menu dropdown-menu-right">
+                    {#                    <a href="javascript:;" class="dropdown-item">Edit Profile</a>#}
+
+{#                    <div class="dropdown-divider"></div>#}
+                    <a href="{% url 'logout' %}" class="dropdown-item">Salir </a>
+                    <form action="{% url 'logout' %}" id="logout" method="POST">{% csrf_token %}
+                        <input type="hidden" name="">
+                    </form>
+                </div>
+            {% else %}
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a href="{% url 'login' %}" class="dropdown-item">Iniciar</a>
+                </div>
+            {% endif %}
+
+        </li>
+    </ul>
+    <!-- end header navigation right -->
+</div>

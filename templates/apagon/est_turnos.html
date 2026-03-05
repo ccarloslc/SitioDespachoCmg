@@ -1,0 +1,213 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+Apagón por Turnos
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.css' %}" rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+    rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+    rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}"
+    rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+        <div class="row d-flex justify-content-center">
+
+            <div class="col-sm-12 col-lg-5 ">
+                    <div class="panel panel-inverse">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">Rango de Fecha para Reporte<span></span></h4>
+                                            <div class="panel-heading-btn">
+                                                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                                                   data-click="panel-expand">
+                                                    <i class="fa fa-expand"></i>
+                                                </a>
+                                                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                                                    {#                   data-click="panel-reload">#}
+                                                    <i class="fa fa-redo recargar-panel"></i>
+                                                </a>
+                                                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                                                   data-click="panel-collapse">
+                                                    <i class="fa fa-minus"></i>
+                                                </a>
+                                                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                                                   data-click="panel-remove">
+                                                    <i class="fa fa-times"></i>
+                                                </a>
+                                            </div>
+                                </div>
+                                <div class="panel-body panel-form">
+                                 {% url 'apagon:turnos' as actionurl %}
+                                {% include 'parciales/utils/datepicker.html' with actionurl=actionurl btntitle='Mostrar' btnact='Actualizar'%}
+
+                                 </div>
+                     </div>
+            </div>
+        </div>
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Apagón por Turnos - Ciudad</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i class="fa fa-times"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+             <table id="est-turnos-ciudad" class="table table-striped table-bordered table-td-valign-middle table-responsive"
+                   style="width: 100%">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 10%" >Bloque</th>
+                    <th class="w-auto text-center">Circuito</th>
+                    <th class="text-center" style="width: 20%">00:00 a 06:00 <small>(HH:MM)</small></th>
+                    <th class="text-center" style="width: 20%">00:06 a 12:00 <small>(HH:MM)</small></th>
+                    <th class="text-center" style="width: 20%">12:00 a 18:00 <small>(HH:MM)</small></th>
+                    <th class="text-center" style="width: 20%">18:00 a 23:59 <small>(HH:MM)</small></th>
+                </tr>
+                </thead>
+                <tfoot style="display: table-header-group;">
+                        <tr>
+                            <th class="dtsearch"></th>
+                            <th class="dtsearch"></th>
+                            <th colspan="4"></th>
+{#                            <th></th>#}
+{#                            <th></th>#}
+{#                            <th></th>#}
+                        </tr>
+                </tfoot>
+                <tbody>
+                {% for est in ciudad %}
+                    <tr>
+                        <td class="text-center">{{ est.Bloque }}</td>
+                        <td>{{ est.CircuitoP }}</td>
+                        <td class="text-center">{{ est.T01 }}</td>
+                        <td class="text-center">{{ est.T02 }}</td>
+                        <td class="text-center">{{ est.T03 }}</td>
+                        <td class="text-center">{{ est.T04 }}</td>
+
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+
+
+            </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Apagón por Turnos - Campo</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"><i
+                                class="fa fa-redo"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i class="fa fa-times"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                        <table id="est-turnos-campo" class="table table-striped table-bordered table-td-valign-middle"
+                               style="width: 100%">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 10%" >Bloque</th>
+                                    <th class="w-auto text-center">Circuito</th>
+                                    <th class="text-center" style="width: 20%">00:00 a 06:00 <small>(HH:MM)</small></th>
+                                    <th class="text-center" style="width: 20%">00:06 a 12:00 <small>(HH:MM)</small></th>
+                                    <th class="text-center" style="width: 20%">12:00 a 18:00 <small>(HH:MM)</small></th>
+                                   <th class="text-center" style="width: 20%">18:00 a 23:59 <small>(HH:MM)</small></th>
+                                </tr>
+                            </thead>
+                            <tfoot style="display: table-header-group;">
+                                <tr>
+                                    <th class="dtsearch"></th>
+                                    <th class="dtsearch"></th>
+                                    <th colspan="4"></th>
+            {#                            <th></th>#}
+            {#                            <th></th>#}
+            {#                            <th></th>#}
+                                </tr>
+                            </tfoot>
+                         <tbody>
+                                {% for est in campo %}
+                                    <tr>
+                                        <td class="text-center">{{ est.Bloque }}</td>
+                                        <td>{{ est.Circuito33 }}</td>
+                                        <td class="text-center">{{ est.T01 }}</td>
+                                        <td class="text-center">{{ est.T02 }}</td>
+                                        <td class="text-center">{{ est.T03 }}</td>
+                                        <td class="text-center">{{ est.T04 }}</td>
+
+                                    </tr>
+                                {% endfor %}
+
+                         </tbody>
+
+
+                        </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/pdfmake/build/pdfmake.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/pdfmake/build/vfs_fonts.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+{#    <script src="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/js/dataTables.rowGroup.min.js' %}"></script>#}
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js' %}"></script>
+
+    <script defer src="{% static 'js/apagon/est_turnos.js' %}" type="module"></script>
+{% endblock %}
+<script>
+    {% block scriptlevel %}
+        $.fn.datepicker.defaults.format = "yyyy-mm-dd";
+        let fechah = '{{request.GET.fecha}}';
+        if (fechah === ''){
+            fechah=moment().format('Y-M-D')
+        }
+        $('#divfecha').datepicker({
+            format: 'yyyy-mm-dd',
+            endDate: '1d',
+            language: "es",
+            todayHighlight: true,
+            todayBtn: true,
+            autoclose: true,
+        }).datepicker("setDate", fechah);
+    {% endblock %}
+</script>

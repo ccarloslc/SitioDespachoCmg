@@ -1,0 +1,91 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+{% endblock %}
+
+{% block content %}
+    {% include 'parciales/_alertas.html' %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse">
+
+        <div class="panel-heading">
+        <h4 class="panel-title">Operaciones GEE (Anexo I)</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            
+        </div>
+        <div class="panel-body">
+            <div class="col-sm-3 col-md-3 col-lg-2 offset-sm-9 offset-md-9 offset-lg-10 m-b-15 p-l-0 p-r-0">
+                <a id="crea-diario" href="#insertar"
+                   class="btn btn-block btn-primary f-w-700">Insertar Operación</a>
+            </div>
+            <hr>
+            <table id="table-opgee-listar" class="table table-responsive" style="width:100%">
+                <thead>
+                  <tr>
+                      <th width="1%">#</th>
+                      <th width="1%">GEE</th>
+                      <th width="1%">Tipo</th>
+                      <th class="text-nowrap">Fecha Inicio</th>
+                      <th class="text-nowrap">Fecha Fin</th>
+                      <th class="text-nowrap">Horam. Inicial</th>
+                      <th class="text-nowrap">Horam. Final</th>
+                      <th class="text-nowrap">Tiempo</th>
+                      <th class="text-nowrap">Energ&iacutea</th>
+                      <th class="text-nowrap">Comb. Cons</th>
+                      <th class="text-nowrap">Comb. Exist</th>
+                      <th class="width-100" data-orderable="false">Opciones</th>
+                  </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+    <!-- end panel -->
+
+    <!-- Ventana Modal -->
+    {% include 'parciales/modals/tecnicos/_opgee_detalle.html' %}
+    {% include 'parciales/modals/tecnicos/_opgee_formulario.html' %}
+    {% include 'parciales/modals/tecnicos/_opgee_editar.html' %}
+    </article>
+
+
+{% endblock %}
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'js/tecnicos/op_gee_listar.js' %}" type="module"></script>
+    {#    <script src="{% static 'js/tecnicos/opgee_form.js' %}" type="module"></script>#}
+
+    {#    <script src="{% static 'js/tecnicos/op_gee_detalle.js' %}"></script>#}
+{% endblock %}
+<script>
+  {% block scriptlevel %}
+    const grupo = '{{ request.user.groups.all }}';
+    const usuario_id = parseInt('{{ request.user.id }}');
+  {% endblock %}
+</script>
+

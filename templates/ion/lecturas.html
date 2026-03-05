@@ -1,0 +1,250 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-2">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                <h4 class="panel-title">Fecha de Análisis <span></span></h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                            {#                   data-click="panel-reload">#}
+                            <i class="fa fa-redo recargar-panel"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                    
+                </div>
+                <div class="panel-body">
+                    <form class="m-b-15" id="formulario">
+                        <div class="form-group m-r-10 m-b-15">
+                            <select class="form-control" name="subest" id="select-subest">
+                                <option selected="selected" value="">Seleccione la S/E</option>
+                            </select>
+                        </div>
+                        <div class="form-group m-r-10 m-b-15">
+                            <select class="form-control" name="desc" id="select-desc">
+                                <option selected="selected" value="">Seleccione un Desconectivo</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group m-r-10 m-b-15">
+                            {#                            <label class="col-md-4 col-form-label m-r-0 p-r-0">Fecha(rango): </label>#}
+                            <div class="m-l-0 p-l-0">
+                                <div class="input-group" id="daterange">
+                                    <input type="text" name="daterange" class="form-control" value=""
+                                           placeholder="click para seccionar rango de datos"/>
+                                    <span class="input-group-append">
+								<span class="input-group-text"><i class="fa fa-calendar"></i></span>
+							</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="btnsubmit" type="submit" class="btn btn-sm btn-primary m-r-5 m-b-15 d-none">
+                            Seleccionar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-xl-5">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                <h4 class="panel-title">Corrinte De Desbalance Cada 15 Minutos En Un Día<span></span></h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                            {#                   data-click="panel-reload">#}
+                            <i class="fa fa-redo recargar-panel"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                    
+                </div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <table class="table table-striped crud-table1 table-responsive" style="width: 100%">
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Ia</th>
+                                <th>Ib</th>
+                                <th>Ic</th>
+                                <th>Desbalance M1(%)</th>
+                                <th>Desbalance M2(%)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <template id="crud-template1">
+                        <tr>
+                            <td class="fecha"></td>
+                            <td class="ia"></td>
+                            <td class="ib"></td>
+                            <td class="ic"></td>
+                            <td class="desbal"></td>
+                            <td class="desbal2"></td>
+                        </tr>
+                    </template>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="panel panel-inverse">
+
+                <div class="panel-heading">
+                <h4 class="panel-title">Corrinte De Desbalance Pormedio Por Hora En Un Día</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                            {#                   data-click="panel-reload">#}
+                            <i class="fa fa-redo recargar-panel"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                    
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="col-md-">
+                        <table class="table table-striped crud-table2 table-responsive" style="width: 100%">
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Ia</th>
+                                <th>Ib</th>
+                                <th>Ic</th>
+                                <th>Desbalance M1(%)</th>
+                                <th>Desbalance M2(%)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                        </table>
+                        <p id="perr" class="text-center d-none">
+                            <b>No se ha podido realizar el cálculo
+                                es posible que no existan la cantidad de datos
+                                suficiente para calcular. Intente aumentar la desviación promedio o
+                                con otro rango de tiempo</b></p>
+                    </div>
+
+                    <template id="crud-template2">
+                        <tr>
+                            <td class="fecha"></td>
+                            <td class="valor-ia"></td>
+                            <td class="valor-ib"></td>
+                            <td class="valor-ic"></td>
+                            <td class="desbal"></td>
+                            <td class="desbal2"></td>
+                        </tr>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+    <script defer src="{% static 'js/ion/lecturas.js' %}" type="module"></script>
+{% endblock %}
+<script>
+    {% block scriptlevel %}
+        $('input[name="daterange"]').daterangepicker({
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                '7 Dias Atras': [moment().subtract(6, 'days'), moment()],
+                '30 Dias Atras': [moment().subtract(29, 'days'), moment()],
+                'Mes Actual': [moment().startOf('month'), moment().endOf('day')],
+                'Mes Anterior': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                '1mer Semestre': [moment().startOf('year'), moment().startOf('year').add(5, 'month').endOf('month')]
+            },
+            "startDate": moment().startOf('year'),
+            "endDate": moment().subtract(1, 'month').endOf('month'),
+            "locale": {
+                "format": "DD/MM/YYYY",
+                "separator": " - ",
+                "applyLabel": "Aplicar",
+                "cancelLabel": "Cancelar",
+                "fromLabel": "Desde",
+                "toLabel": "Hasta",
+                "customRangeLabel": "Personalizado",
+
+                "daysOfWeek": [
+                    "Do",
+                    "Lu",
+                    "Ma",
+                    "Mi",
+                    "Jv",
+                    "Vi",
+                    "Sa"
+                ],
+                "monthNames": [
+                    "Enero",
+                    "Febrero",
+                    "Marzo",
+                    "Abril",
+                    "Mayo",
+                    "Junio",
+                    "Julio",
+                    "Augosto",
+                    "Septiembre",
+                    "Octubre",
+                    "Noviembre",
+                    "Diciembre"
+                ],
+                "firstDay": 0
+            }
+        });
+    {% endblock %}
+</script>

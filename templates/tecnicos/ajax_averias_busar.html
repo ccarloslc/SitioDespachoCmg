@@ -1,0 +1,22 @@
+{% if averias %}
+    {% for a in averias %}
+        <tr>
+            <td>
+                {{ a.folio }}
+            </td>
+            <td>{{ a.fechatg }}</td>
+            <td>{{ a.fechatg | timesince }}</td>
+            <td>
+                {{ a.recepcionadopor.username }}
+            </td>
+            <td>{{ a.informadapor }}</td>
+            <td class="col-md-4">{{ a.descripcion }}</td>
+            <td class="with-btn" nowrap="">
+                <a href="{% url 'averias_solucionar' a.folio %}"
+                   class="btn btn-sm btn-outline-primary width-100 m-r-2">Solucionar</a>
+                <a href="{% url 'averias_cancelar' a.folio %}"
+                   class="btn btn-sm btn-outline-danger width-100">Cancelar</a>
+            </td>
+        </tr>
+    {% endfor %}
+{% endif %}

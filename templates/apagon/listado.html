@@ -1,0 +1,151 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+Listado de Apagados
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Listado de Circuitos Apagados<span></span></h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                            {#                   data-click="panel-reload">#}
+                            <i class="fa fa-redo recargar-panel"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+
+                </div>
+                <div class="panel-body">
+                    <div class="dfecha">
+                        <form id="formulario">
+                            <div class="row d-flex justify-content-center align-items-center p-0 m-0">
+                                <div class="col-xs-8 col-md-4">
+                                    <div class="m-b-0 form-group m-r-10">
+                                        <div class="m-l-0 p-l-0">
+                                            <div class="input-group" id="fecha">
+                                                <input type="text" name="fecha" class="form-control" value=""
+                                                       placeholder="click para seccionar rango de datos"/>
+                                                <span class="input-group-append">
+								                <span class="input-group-text"><i class="fa fa-calendar"></i>
+                                                </span>
+							                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4 col-md-2">
+                                    <button id="btnsubmit" type="submit" class="btn btn-primary">
+                                        Mostrar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <hr>
+                    <table id="tabla-aplistado"
+                           class="table table-responsive table-striped table-bordered table-td-valign-middle"
+                           style="width:100%">
+                        <thead>
+                        <tr>
+                            <th class="text-center align-middle" style="width: 1%;">#</th>
+                            <th class="text-center align-middle" style="width: 3%;">Bloque</th>
+                            <th class="text-center align-middle" style="width: 6%;">Cto. 33KV</th>
+                            <th class="text-center align-middle" style="width: 6%;">Cto. Prim.</th>
+                            <th class="text-center align-middle">Fecha Abto.</th>
+                            <th class="text-center align-middle">Fecha Cerrado</th>
+                            <th class="text-center align-middle">Clientes</th>
+                            <th class="text-center align-middle">MW</th>
+                            <th class="text-center align-middle" style="width: 3%;">Apertura<small>(s)</small></th>
+                            <th class="text-center align-middle">Tiempo</th>
+                            <th class="text-center align-middle">Tiempo Total</th>
+                            <th class="text-center align-middle" style="width: 30%;">Zona Afectada</th>
+                        </tr>
+                        </thead>
+                        <tfoot style="display: table-header-group;">
+                        <tr>
+                            <th></th>
+                            <th class="dtsearch"></th>
+                            <th class="dtsearch"></th>
+                            <th class="dtsearch"></th>
+                            <th colspan="4"></th>
+{#                            <th></th>#}
+{#                            <th></th>#}
+{#                            <th></th>#}
+                            <th class="dtsearch"></th>
+                            <th colspan="2"></th>
+{#                            <th></th>#}
+                            <th class="dtsearch"></th>
+                        </tr>
+                        </tfoot>
+                        <tbody></tbody>
+
+                    </table>
+
+                </div>
+                <template id="template-aplistado">
+                    <tr>
+                        <td class="id text-center align-middle"></td>
+                        <td class="bloque text-center align-middle"></td>
+                        <td class="circuito33 text-center align-middle"></td>
+                        <td class="circuitop text-center align-middle"></td>
+                        <td class="fecharetiro text-center align-middle"></td>
+                        <td class="fechacierre text-center align-middle"></td>
+                        <td class="clientes text-center align-middle"></td>
+                        <td class="mwafectados text-center align-middle"></td>
+                        <td class="vecesa text-center align-middle"></td>
+                        <td class="tiempo text-center align-middle"></td>
+                        <td class="tiempo-total text-center align-middle"></td>
+                        <th class="zona-afectada text-center align-middle"></th>
+                    </tr>
+                </template>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js' %}"></script>
+    <script defer src="{% static 'js/apagon/listado.js' %}" type="module"></script>
+{% endblock %}
+<script>
+    {% block scriptlevel %}
+        $('input[name="fecha"]').datepicker({
+            autoclose: true,
+            todayBtn: true,
+            todayHighlight: true,
+            language: "es",
+        }).datepicker("setDate", moment().format("DD/MM/YYYY"));
+
+    {% endblock %}
+</script>

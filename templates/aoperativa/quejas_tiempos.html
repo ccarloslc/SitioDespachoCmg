@@ -1,0 +1,610 @@
+{% extends 'base3.html' %}
+
+{% load static %}
+{% load custom_tags %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+
+    <style>
+        .smooth-transition {
+            transition: margin 0.5s ease;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div x-data="{qxc:[],titulo_listado:'',selectec1:false,selectec2:false,selectec3:false,selectec4:false,selectec5:false,selectec6:false
+                                                ,fetchData(){fetch('{% url "aoperativa:quejas-categorias" %}')
+                                                .then(response => response.json())
+												.then(json => {this.qxc = json;})
+												}}"
+             x-init="fetchData();setInterval(() => fetchData(), 3000000);$dispatch('enviar-titulo', { titulo_listado: $span5 })"
+             class="col-xl-2 col-lg-2"
+        >
+            <!-- begin card -->
+            <div class="card border-0 mb-0 bg-light text-white">
+                <!-- begin card-body -->
+                <div class=" card-header bg-dark-darker pb-2">
+                    <b>QUEJAS PENDIENTES</b>
+                    <span class="ml-2"><i class="fa fa-info-circle" data-toggle="popover" data-trigger="hover"
+                                          data-title="Quejas Pendientes" data-placement="top"
+                                          data-content="Se muestran todas las quejas pendientes por tiempos y por categor&iacute;as"
+                                          data-original-title="" title=""></i></span>
+                </div>
+                <div class="card-body pt-0 m-t-3">
+
+                    <!-- end title -->
+
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 1 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.cable_suelo>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span6 });selectec1=true;selectec2=false;selectec3=false;selectec4=false;selectec5=false;selectec6=false"
+                         :class="{ 'card-cs':selectec1 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-danger pointer mt-3 ">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria6">
+                                    <a href="#"
+                                       class="btn btn-xs btn-danger w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Cables en el Suelo</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-red pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.cable_suelo"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_cable_suelo ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-danger"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_cable_suelo ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_cable_suelo ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_cs ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-danger"
+                                                      x-text="qxc.min_folio_cs">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+                    <hr class=" bg-black-transparent-2 mt-3 mb-4">
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 2 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.transf_disp>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span7 });selectec1=false;selectec2=true;selectec3=false;selectec4=false;selectec5=false;selectec6=false"
+                         :class="{'card-cs':selectec2 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-warning pointer">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria7">
+                                    <a href="#"
+                                       class="btn btn-xs btn-warning w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Transformadores Disparados</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-warning pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.transf_disp"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_transf_disp ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-warning"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_transf_disp ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_transf_disp ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_td ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-warning"
+                                                      x-text="qxc.min_folio_td">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+                    <hr class=" bg-black-transparent-2 mt-3 mb-4">
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 4 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.bajo_voltaje>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span9 });selectec1=false;selectec2=false;selectec3=true;selectec4=false;selectec5=false;selectec6=false"
+                         :class="{'card-cs':selectec3 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-secondary pointer">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria9">
+                                    <a href="#"
+                                       class="btn btn-xs btn-secondary w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Problemas de Voltaje</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-secondary pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.bajo_voltaje"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_bajo_voltaje ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-secondary"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_bajo_voltaje ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_bajo_voltaje ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_bv ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-secondary"
+                                                      x-text="qxc.min_folio_bv">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+                    <hr class=" bg-black-transparent-2 mt-3 mb-4">
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 3 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.sin_servicio>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span8 });selectec1=false;selectec2=false;selectec3=false;selectec4=true;selectec5=false;selectec6=false"
+                         :class="{'card-cs':selectec4 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-info pointer">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria8">
+                                    <a href="#"
+                                       class="btn btn-xs btn-info w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Sin Servicio</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-info pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.sin_servicio"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_sin_servicio ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-info"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_sin_servicio ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_sin_servicio ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_ss ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-info"
+                                                      x-text="qxc.min_folio_ss">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+                    <hr class=" bg-black-transparent-2 mt-3 mb-4">
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 6 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.visitadas>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span11 });selectec1=false;selectec2=false;selectec3=false;selectec4=false;selectec5=true;selectec6=false"
+                         :class="{'card-cs':selectec5 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-success pointer">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria11">
+                                    <a href="#"
+                                       class="btn btn-xs btn-success w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Pendientes Visitadas</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-success pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.visitadas"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_visitadas ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-success"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_visitadas ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_visitadas ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_v ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-success"
+                                                      x-text="qxc.min_folio_v">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+                    <hr class=" bg-black-transparent-2 mt-3 mb-4">
+                    <!-- begin row -->
+                    <div hx-get="{% url 'aoperativa:listado-quejas-categorias' 5 %}"
+                         hx-target="#panel-quejas"
+                         hx-swap="innerHTML"
+                         hx-trigger="click"
+                         x-model="titulo_listado"
+                         x-show="qxc.otras_causas>0"
+                         @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span10 });selectec1=false;selectec2=false;selectec3=false;selectec4=false;selectec5=false;selectec6=true"
+                         :class="{'card-cs':selectec6 }"
+                         style="border-radius:10px"
+                         class="row align-items-center  pt-0 pb-0 pl-0 pr-0 p-b-1 border border-primary pointer">
+                        <!-- begin col-12 -->
+                        <div class="col-lg-12">
+                            <div class="row d-flex justify-content-around ml-2 mr-4 mb-2 p-0 mt-n3">
+                                <div class="d-block label col-lg-11 mr-0 pr-0" id="tcategoria10">
+                                    <a href="#"
+                                       class="btn btn-xs btn-primary w-100 pl-2 pr-2 fuente-cuerpo-fp text-truncate">
+                                        Otras Causas</a>
+                                </div>
+                                <div class="label col-lg-1 ml-n2 pl-0">
+                                    <a href="#"
+                                       class="btn btn-xs btn-primary pl-2 pr-2 fuente-cuerpo-fp text-white"
+                                       x-text="qxc.otras_causas"></a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center ml-2 mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="progress progress-xs rounded-corner bg-black-transparent-1">
+                                        <div :style="{width: (qxc.pc_otras_causas ?? 0).toFixed(2)+'%'}"
+                                             class="progress-bar progress-bar-striped progress-bar-animated rounded-corner bg-primary"
+                                             data-animation="width"
+                                             :data-value="(qxc.pc_otras_causas ?? 0).toFixed(2)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ml-2 width-40 text-center">
+                                    <span class="h6 text-black-transparent-6"
+                                          x-text="(qxc.pc_otras_causas ?? 0).toFixed(2)+'%'"></span>
+                                </div>
+                            </div>
+                            <div class="row d-flex justify-content-between ml-2 mr-4 mt-2">
+                                <div class="col-lg-12 p-0">
+                                    <div class="m-b-2 h6 fuente-cuerpo-fp text-black-transparent-6 w-100">
+                                        Tiempo Promedio: <span x-text="enteroAHoraMinuto(qxc.tiempo_oc ?? 0)"></span>
+                                    </div>
+                                    <hr class="bg-black-transparent-1 mt-2 mb-2">
+                                    <div class="row d-flex justify-content-start ml-0 mr-2">
+                                        <div class="m-b-2 m-r-10">
+                                            <span class="fuente-cuerpo-fp h6 text-black-transparent-6">M&aacute;s Antigua:
+                                        </span>
+                                        </div>
+                                        <div class="m-b-2 text-grey f-s-11">
+                                            <div>
+                                                <span class="btn btn-xs btn-outline-primary"
+                                                      x-text="qxc.min_folio_oc">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end col-9 -->
+                    </div>
+                    <!-- end row -->
+
+                </div>
+                <!-- end card-body -->
+            </div>
+            <!-- end card -->
+        </div>
+        <div class="col-xl-8 col-lg-7">
+            <div id="panel-quejas" x-data="{recibir_titulo:''}"
+                 @enviar-titulo.window="recibir_titulo = $event.detail.titulo_listado">
+                {% include 'aoperativa/partials/_quejas_tiempos.html' %}
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-2 pl-10 pr-10">
+            <div x-data="{tquejas:[], titulo_listado:'',
+                                        fetchData(){fetch('{% url "aoperativa:quejas-cantidad-tiempos" %}')
+                                            .then(response => response.json())
+                                            .then(json => {this.tquejas = json;
+                                            });
+                                            }
+                                        }"
+                 x-init="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span5 });
+                        setInterval(() => fetchData(), 3100000)"
+                 class="col-xl-12 ui-sortable pl-0 pr-0">
+                <div class="panel panel-inverse" data-sortable-id="index-1">
+                    <div class="panel-heading ui-sortable-handle">
+                        <h4 class="panel-title">
+                            Quejas por Tiempo
+                        </h4>
+                    </div>
+                    <div class="list-group">
+                        <a hx-get="{% url 'aoperativa:quejas-tiempos' 1 %}"
+                           hx-target="#panel-quejas"
+                           hx-swap="innerHTML"
+                           x-model="titulo_listado"
+                           @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span1 })"
+                           href="#"
+
+                           class="  list-group-item list-group-item-action  d-flex justify-content-between align-items-center text-ellipsis ">
+                            <div>
+                                <span>  <i class="fa fa-circle fa-fw text-success mr-2 f-s-8"></i></span>
+                                <span id="titulo1" class="h6 text-black-transparent-6">Menor de 24 Horas</span>
+                            </div>
+                            <span class="badge bg-success f-s-10 text-black" x-text="tquejas.menos_24h"></span>
+                        </a>
+                        <a hx-get="{% url 'aoperativa:quejas-tiempos' 2 %}"
+                           hx-target="#panel-quejas"
+                           hx-swap="innerHTML"
+                           x-model="titulo_listado"
+                           @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span2 })"
+                           href="#"
+                           class="list-group-item list-group-item-action  d-flex justify-content-between align-items-center text-ellipsis">
+                            <div>
+                                <span>  <i class="fa fa-circle fa-fw text-primary mr-2 f-s-8"></i></span>
+                                <span id="titulo2" class="h6 text-black-transparent-6"> Entre 24 Horas y 48 Horas</span>
+                            </div>
+                            <span class="badge bg-primary f-s-10" x-text="tquejas.h24_48"></span>
+                        </a>
+                        <a hx-get="{% url 'aoperativa:quejas-tiempos' 3 %}"
+                           hx-target="#panel-quejas"
+                           hx-swap="innerHTML"
+                           x-model="titulo_listado"
+                           @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span3 })"
+                           href="#"
+                           class="list-group-item list-group-item-action  d-flex justify-content-between align-items-center text-ellipsis">
+                            <div>
+                                <span>  <i class="fa fa-circle fa-fw text-warning mr-2 f-s-8"></i></span>
+                                <span id="titulo3" class="h6 text-black-transparent-6"> Entre 48 Horas y 72 Horas</span>
+                            </div>
+                            <span class="badge bg-warning f-s-10 text-black" x-text="tquejas.h48_72"></span>
+                        </a>
+                        <a hx-get="{% url 'aoperativa:quejas-tiempos' 4 %}"
+                           hx-target="#panel-quejas"
+                           hx-swap="innerHTML"
+                           x-model="titulo_listado"
+                           @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span4 })"
+                           href="#"
+                           class="list-group-item list-group-item-action  d-flex justify-content-between align-items-center text-ellipsis">
+                            <div>
+                                <span>  <i class="fa fa-circle fa-fw text-red mr-2 f-s-8"></i></span>
+                                <span id="titulo4" class="h6 text-black-transparent-6"> Mayor que 72 Horas </span>
+                            </div>
+                            <span class="badge bg-red f-s-10" x-text="tquejas.mas_72h"></span>
+                        </a>
+                        <a hx-get="{% url 'aoperativa:quejas-tiempos' 0 %}"
+                           hx-target="#panel-quejas"
+                           hx-swap="innerHTML"
+                           x-model="titulo_listado"
+                           @click="fetchData();$dispatch('enviar-titulo', { titulo_listado: $span5 })"
+                           href="#"
+                           class="list-group-item list-group-item-action  d-flex justify-content-between align-items-center text-ellipsis">
+                            <div>
+                                <span>  <i class="fa fa-circle fa-fw text-info mr-2 f-s-8"></i></span>
+                                <span id="titulo5" class="h6 text-black-transparent-6">Total de Quejas</span>
+                            </div>
+                            <span class="badge bg-info f-s-10 text-black" x-text="tquejas.total"></span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1"
+             aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Detalle de queja</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="modal-body">
+                        {% include 'aoperativa/partials/_queja_detalle.html' %}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+    {% block pageleveljs %}
+        <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+        <script src="{% static 'js/aoperativa/quejas_tiempos.js' %}" type="module"></script>
+    {% endblock %}
+
+    {% block scriptlevel %}
+
+        let $span1 = document.getElementById('titulo1').textContent;
+        let $span2 = document.getElementById('titulo2').textContent;
+        let $span3 = document.getElementById('titulo3').textContent;
+        let $span4 = document.getElementById('titulo4').textContent;
+        let $span5 = document.getElementById('titulo5').textContent;
+
+        let $span6 = document.getElementById('tcategoria6').textContent;
+        let $span7 = document.getElementById('tcategoria7').textContent;
+        let $span8 = document.getElementById('tcategoria8').textContent;
+        let $span9 = document.getElementById('tcategoria9').textContent;
+        let $span10 = document.getElementById('tcategoria10').textContent;
+        let $span11 = document.getElementById('tcategoria11').textContent;
+
+
+        function enteroAHoraMinuto(minutos) {
+            // Calcular horas y minutos
+            const horas = Math.floor(minutos / 60);
+            const minutosRestantes = minutos % 60;
+
+            // Formatear minutos para que siempre sean dos d&iacute;gitos
+            const minutosFormateados = minutosRestantes < 10 ? '0' + minutosRestantes : minutosRestantes;
+            // const horasFormateadas = horas < 10 ? '0' + horas : horas;
+
+            // Devolver el resultado en formato "horash:minutosm"
+            return horas + 'h:' + minutosFormateados + 'm';
+        }
+    {% endblock %}
+

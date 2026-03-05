@@ -1,0 +1,394 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div x-data="medicionesTable" x-init="initTable()">
+        <div class="row-cols-xl-1">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">Objetivo <span x-text="codigo"></span> | Fecha <span
+                            x-text="inputFecha"></span></h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="d-flex flex-column flex-md-row justify-content-lg-between">
+                        <form class="row d-flex justify-content-lg-start" id="formulario">
+                            <div class="form-group m-r-10 m-b-15 col-lg-3">
+                                <select class="form-control" name="subest" id="select-subest">
+                                    <option selected="selected" value="">Seleccione la S/E</option>
+                                </select>
+                            </div>
+                            <div class="form-group m-r-10 m-b-15 col-lg-4">
+                                <select class="form-control" name="desc" id="select-desc" x-model="codigo">
+                                    <option selected="selected" value="">Seleccione un Desconectivo</option>
+                                </select>
+                            </div>
+                            <div class="form-group m-r-10 m-b-15 col-lg-3">
+                                <div class="m-l-0 p-l-0">
+                                    <div class="input-group" id="fecha">
+                                        <input id="idfecha" type="text" name="fecha" class="form-control"
+                                               x-ref="fechaInput"
+                                               value=""
+                                               placeholder="click para seccionar rango de datos"/>
+                                        <span class="input-group-append">
+								            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+							            </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-1">
+                                <button id="btnsubmit" type="submit"
+                                        class="btn btn-sm btn-primary m-l-15 m-b-15 m-r-20 d-none"
+                                        @click="refreshData()">
+                                    Seleccionar
+                                </button>
+                            </div>
+                        </form>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-lg-center">
+            
+            <div x-show="porhorarios"
+                 class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title"><span>Mediciones</span></h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                            <i class="fa fa-redo recargar-panel"></i>
+                        </a>
+
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div>
+                        <button @click="excelExport" id="download-xlsx" class="btn btn-outline-success m-b-4">Exportar a
+                            Excel
+                        </button>
+                    </div>
+                    <hr>
+                    <div style="display: flex; flex-direction: column; height: 65vh; margin: 0;">
+                        <div id="mediciones-table" style="flex: 1; min-height: 0;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {#    </div>#}
+{% endblock %}
+
+{% block pageleveljs %}
+
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/luxon/luxon.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/sheetjs/xlsx.mini.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js' %}"></script>
+    <script defer src="{% static 'js/ion/mediciones.js' %}" type="module"></script>
+
+{% endblock %}
+{% block scriptlevel %}
+   
+        const {DateTime} = luxon;
+        
+        $('input[name="fecha"]').datepicker({
+            autoclose: true,
+            todayBtn: true,
+            todayHighlight: true,
+            language: "es",
+        }).datepicker("setDate", DateTime.now().minus({days: 1 }).toLocaleString());
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('medicionesTable', () => ({
+                table: null,
+                loading: false,
+                error: null,
+                porhorarios: true,
+                mediciones: [],
+                codigo: '',
+                inputFecha: '',
+                columns: [
+                    {
+                        title: "Hora",
+                        field: "fecha",
+                        accessor: (value) => DateTime.fromISO(value).toFormat("HH:mm"),
+                        formatter: (cell) => {
+                            return DateTime.fromISO(cell.getValue()).toFormat("HH:mm")
+                        }, hozAlign: "center", frozen: true
+                    },
+                    {
+                        title: "P (kW)", field: "Pa", headerFilter: "list",
+                        headerFilterParams: {
+                            values: {"0": "Sin Carga"},
+                            crearable: true
+                        },
+                        headerFilterFunc: "=",
+                        formatter: (cell) => {
+                            return cell.getValue().toFixed(2)
+                        },
+                        hozAlign: "left"
+                    },
+                    {
+                        title: "Q (kVAR)", field: "Pq", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Ia (A)", field: "Ia", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Ib (A)", field: "Ib", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Ic (A)", field: "Ic", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Vab (V)", field: "Vab", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Vbc (V)", field: "Vbc", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "right"
+                    },
+                    {
+                        title: "Vca (V)", field: "Vca", formatter: function (cell) {
+                            return cell.getValue().toFixed(2)
+                        }, hozAlign: "center"
+                    },
+                ],
+                language: {
+                    "es-es": {
+                        "pagination": {
+                            "page_size": "Páginas", // Cantidad de Páginas
+                            "first": "Primera", // Primer página
+                            "first_title": "Ir a la primera página", // Título del botón Primera
+                            "last": "Última", // Última página
+                            "last_title": "Ir a la última página", // Título del botón Última
+                            "prev": "Anterior", // Página anterior
+                            "prev_title": "Ir a la página anterior", // Título del botón Anterior
+                            "next": "Siguiente", // Página siguiente
+                            "next_title": "Ir a la página siguiente", // Título del botón Siguiente
+                            "all": "Todos", // Mostrar todos los registros
+                            "counter": {
+                                "showing": "Mostrando",
+                                "of": "de",
+                                "rows": "filas",
+                                "pages": "páginas",
+                            },
+                        },
+                        "headerFilters": {
+                            "default": "Filtrar Columna",
+                            "columns": {"name": "nombre de filtro"},
+                        },
+                        "columns": {
+                            "columns": "Columnas", // Etiqueta para el menú de columnas
+                        },
+                        "ajax": {
+                            "loading": "Cargando", // Mensaje de carga
+                            "error": "Error", // Mensaje de error
+                        },
+                        "groups": {
+                            "item": "elemento", // Singular
+                            "items": "elementos", // Plural
+                        },
+                        "select": {
+                            "rows": {
+                                "singular": "fila seleccionada", // Fila seleccionada
+                                "plural": "filas seleccionadas", // Filas seleccionadas
+                            },
+                            "columns": {
+                                "singular": "columna seleccionada", // Columna seleccionada
+                                "plural": "columnas seleccionadas", // Columnas seleccionadas
+                            },
+                        },
+                        "edit": {
+                            "title": "Editar", // Título del modal de edición
+                            "button": "Actualizar", // Botón de actualización
+                            "submit": "Aceptar", // Botón de aceptar
+                            "cancel": "Cancelar", // Botón de cancelar
+                        },
+                        "import": {
+                            "title": "Importar", // Título del modal de importación
+                            "fields": {
+                                "file": "Archivo", // Campo de archivo
+                                "file_type": "Tipo de archivo", // Tipo de archivo
+                                "delimiter": "Delimitador", // Delimitador
+                            },
+                            "submit": "Importar", // Botón de importación
+                            "cancel": "Cancelar", // Botón de cancelar
+                        },
+                        "export": {
+                            "title": "Exportar", // Título del modal de exportación
+                            "options": "Opciones", // Opciones
+                            "fields": {
+                                "file_type": "Tipo de archivo", // Tipo de archivo
+                                "delimiter": "Delimitador", // Delimitador
+                            },
+                            "submit": "Exportar", // Botón de exportación
+                            "cancel": "Cancelar", // Botón de cancelar
+                        },
+                        "clipboard": {
+                            "copy": "Copiar a portapapeles", // Copiar a portapapeles
+                            "copied": "Copiado a portapapeles", // Copiado a portapapeles
+                            "paste": "Pegar desde portapapeles", // Pegar desde portapapeles
+                        },
+                        "print": {
+                            "title": "Imprimir", // Título del modal de impresión
+                            "submit": "Imprimir", // Botón de impresión
+                            "cancel": "Cancelar", // Botón de cancelar
+                        },
+                        "download": {
+                            "loading": "Descargando...", // Mensaje de descarga
+                            "complete": "Descarga completada", // Descarga completada
+                        },
+                        "ajaxHeader": "Cargando datos ...", // Mensaje de carga de datos AJAX
+                        "paginationSize": "Tamaño de Página", // Etiqueta de tamaño de página
+                    },
+                },
+
+                convertDateFormat(string) {
+                    return string.split('/').reverse().join('-')
+                },
+                floatFormat(string) {
+                    return string.toFixed(2)
+                },
+                initTable() {
+                    this.table = new Tabulator("#mediciones-table", {
+                        layout: "fitColumns",
+                        {#responsiveLayout: "hide",#}
+                        renderHorizontal: "virtual",
+                        pagination: "local",
+                        paginationSize: 20,
+                        paginationSizeSelector: [10, 20, 50, 100, true],
+                        paginationCounter: "rows",
+                        ajaxResponse(url, params, response) {
+                            const result = [];
+                            [].push.apply(result, response.madrugada);
+                            [].push.apply(result, response.dia);
+                            [].push.apply(result, response.pico);
+                            return result;
+                        },
+                        columns: this.columns,
+                        initialSort: [{column: "fecha", dir: "asc"}],
+                        locale: true,
+                        langs: this.language,
+                    });
+
+                    
+                },
+                async refreshData() {
+                    this.loading = true;
+                    this.error = null;
+                    this.inputFecha = this.$refs.fechaInput.value;
+                    try {
+                        await this.table.setData(`/ion/mediciones/api/?fechai=${this.convertDateFormat(this.$refs.fechaInput.value)}&codigo=${this.codigo}`);
+                        
+                    } catch (err) {
+                        console.error("Error al actualizar datos:", err);
+                        this.error = "Error al cargar los datos. Por favor, intente nuevamente.";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                //trigger download of data.xlsx file
+                excelExport() {
+                    // Configuración de exportación mejorada
+                    const exportConfig = {
+                        sheetName: this.codigo,
+                        columnGroups: false, // No incluir grupos de columnas
+                        columnCalcs: false, // No incluir cálculos de columnas
+                        processCell: (cell) => {
+                            const field = cell.getField();
+                            const value = cell.getValue();
+                            
+
+                            // Procesamiento especial para la columna de fecha
+                            if (field === "fecha") {
+                                // Determinar si es Date, timestamp o string ISO
+                                let date;
+                                if (value instanceof Date) {
+                                    date = DateTime.fromISO(value);
+                                } else if (typeof value === 'number') {
+                                    date = DateTime.fromISO(value);
+                                    
+                                } else if (typeof value === 'string') {
+                                    // Intentar parsear diferentes formatos de fecha
+                                    if (value.includes('T')) {
+                                        date = DateTime.fromISO(value);
+                                    } else {
+                                        // Asumir que ya está en el formato correcto
+                                        return value;
+                                    }
+                                } else {
+                                    return value;
+                                }
+
+                                // Formatear a "YYYY-MM-DD HH:mm:ss"
+                                return date.toFormat('YYYY-MM-DD HH:mm:ss');
+                            }
+
+                            // Formatear números con 2 decimales
+                            if (['Pa', 'Pq', 'Ia', 'Ib', 'Ic', 'Vab', 'Vbc', 'Vca'].includes(field)) {
+                                return typeof value === 'number' ? value.toFixed(2) : value;
+                            }
+
+                            return value;
+                        }
+                    };
+
+                    // Generar nombre de archivo
+                    const filename = `${this.codigo}_${this.$refs.fechaInput.value.split('/').join('-')}.xlsx`;
+
+                    // Ejecutar la exportación
+                    this.table.download("xlsx", filename, exportConfig);
+                },
+
+            }));
+
+        });
+
+    
+{% endblock %}
+

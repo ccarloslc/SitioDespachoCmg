@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block pagelevelstyle %}
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-combobox/css/bootstrap-combobox.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-select/bootstrap-select.min.css' %}" rel="stylesheet">
+
+{% endblock %}
+{% block content %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse" data-sortable-id="form-plugins-6">
+        <div class="panel-heading ui-sortable-handle">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-repeat"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Averias de Informatica y Comunicaciones:
+                <strong>{{ user.first_name }} {{ user.last_name }}</strong></h4>
+        </div>
+        <div class="panel-body panel-form">
+            {% include 'parciales/_alertas.html' %}
+
+            <form class="form-horizontal p-15" method="POST"> {% csrf_token %}
+                <fieldset>
+                    {% if 'averias_crear/' in request.path %}
+                        <legend class="col-md-12 m-b-15">Recepcionar Averías</legend>
+                    {% elif 'averias_solucionar/' in request.path %}
+                        <legend class="m-b-15">Solucionar Avería</legend>
+                    {% else %}
+                        <legend class="m-b-15">Cancelar Avería</legend>
+                    {% endif %}
+                    <div class="container-fluid">
+                        <div class="col-md-6"></div>
+                        <div class="form-group d-flex justify-content-md-end">
+                            {% if form.errors.fechatg != None %}
+                                <label for="fecha" class="col-form-label col-md-1 text-red">Fecha:</label>
+                                <span class="text-red m-l-0">{{ form.errors.fechatg |striptags }}</span>
+                            {% else %}
+                                <label for="fecha" class="col-form-label col-md-1 text-right">Fecha:</label>
+                            {% endif %}
+                            <div class="col-md-2">
+                                <div class="input-group date" id="datetimepicker1">
+                                    {{ form.fechatg }}
+                                    <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 border-right p-25">
+                            <div class="form-group row">
+                                <label for="lugar" class="col-md-2 col-form-label">Lugar: </label>
+                                <div class="col-md-10 m-b-15">
+                                    {{ form.lugar }}
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="equipo" class="col-lg-2 col-form-label">Equipo: </label>
+                                <div class="col-md-10">
+                                    {{ form.equipo }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 border-right p-25">
+                            <div class="form-group row">
+                                <label class="col-form-label col-md-3" for="reportadopor">Informante: </label>
+                                <div class="col-md-9 m-b-15">
+                                    {{ form.informadapor }}
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-form-label col-md-3" for="reportadopor">Informado a: </label>
+                                <div class="col-md-9">
+                                    {{ form.informadoa }}
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-group row col-md-6">
+                            <label class="col-md-12 text-left" for="descripcion"> Observaciones:</label>
+                            <div class="col-md-12">
+                                {{ form.descripcion }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="recepcionadopor" value="{{ user.id }}">
+                    <input type="hidden" name="estado" value="{{ 1 }}">
+                    {#                    <div class="checkbox checkbox-css m-b-20">#}
+                    {#                        <input type="checkbox" id="nf_checkbox_css_1">#}
+                    {#                        <label for="nf_checkbox_css_1">Check me out</label>#}
+                    {#                    </div>#}
+                    <div class="form-group row">
+                        <div class="col-md-7 offset-md-4">
+                            <button type="submit" class="btn btn-sm btn-primary m-r-5">Salvar</button>
+                            <a type="submit" class="btn btn-xs btn-default" href="{% url 'averias_listar' %}">
+                                Cancelar
+                            </a>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </div>
+    <!-- end panel -->
+{% endblock %}
+
+{% block pageleveljs %}
+    {#    <script src="{% static 'assets/plugins/bootstrap-daterangepicker/moment.js' %}"></script>#}
+   {# <script src="{% static 'assets/plugins/moment/min/moment.min.js' %}"></script> #}
+    <script src="{% static 'assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-combobox/js/bootstrap-combobox.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-select/bootstrap-select.min.js' %}"></script>
+    {#    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>#}
+{% endblock %}
+
+
+
+<script>
+    {% block scriptlevel %}
+
+        let ahora = new Date();
+       /* let uso_horario = ahora.toTimeString().split('GMT')[1].slice(0, 5);
+        let fecha;
+        if (uso_horario === '-0400') {
+            fecha = ahora
+        } else {
+            fecha = ahora.setSeconds(-3600);
+        }*/
+
+        $(function () {
+            $("#datetimepicker1").datetimepicker({
+                format: 'YYYY-MM-DD HH:mm',
+                defaultDate: moment().format(),
+                locale: 'es'
+            });
+        });
+        $(function () {
+            $(".combobox").combobox({
+                {#$this.style(display='block');#}
+            })
+        });
+        FormPlugins.init();
+
+    {% endblock %}
+</script>

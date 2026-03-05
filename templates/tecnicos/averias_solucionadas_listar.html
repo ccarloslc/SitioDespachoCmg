@@ -1,0 +1,83 @@
+{% extends 'base2.html' %}
+{% load humanize %}
+
+{% block content %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse" data-sortable-id="table-basic-4">
+        <div class="panel-heading ui-sortable-handle">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Listado de Averías Solucionadas</h4>
+        </div>
+        <div class="panel-body">
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th nowrap="">Folio</th>
+                        <th nowrap="">Lugar</th>
+                        <th nowrap="">Fecha Reportada</th>
+                        <th nowrap="">Fecha Solucionada</th>
+                        <th nowrap="">Técnico</th>
+                        <th nowrap="">Solucionada por</th>
+                        <th nowrap="">Observación</th>
+
+                    </thead>
+                    <tbody>
+                    {% if averias_s %}
+                        {% for a in averias_s %}
+                            <tr>
+                                <td>
+                                    {{ a.folio }}
+                                </td>
+                                <td nowrap="">{{ a.folio.lugar }}</td>
+                                <td nowrap="">{{ a.folio.fechatg | date:'d/m/Y H:i' }}</td>
+                                <td>{{ a.fechasolucion | date:'d/m/Y H:i' }}</td>
+                                <td>{{ a.tecnicoguar.username }}</td>
+                                <td nowrap="">{{ a.atendidapor }}</td>
+                                <td>{{ a.trabajo }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                    </tbody>
+                </table>
+                <p></p>
+            </div>
+        </div>
+    </div>
+    <!-- end panel -->
+
+    {% include 'parciales/_pagination.html' %}
+{% endblock %}
+{#<script !src="">#}
+{#    {% block scriptlevel %}#}
+{#        async function captarDatos() {#}
+{#            try {#}
+{#                let res = await fetch("/api/averiass/?format=datatables"),#}
+{#                    json = await res.json();#}
+{#                if (!res.ok) throw {status: res.status, statusText: res.statusText};#}
+{#                console.log(json.data[0].folio.folio)#}
+{#            } catch (err) {#}
+{#                console.log(err)#}
+{#            }#}
+{#        }#}
+{#        captarDatos()#}
+{#    {% endblock %}#}
+{#</script>#}

@@ -1,0 +1,88 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'assets/plugins/DataTables/media/css/dataTables.bootstrap.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'assets/plugins/DataTables/extensions/Responsive/css/responsive.bootstrap.min.css' %}"
+          rel="stylesheet"/>
+{% endblock %}
+
+{% block content %}
+    <!-- begin panel -->
+
+    <div class="panel panel-inverse" data-sortable-id="table-basic-4">
+        <div class="panel-heading ui-sortable-handle">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-redo"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Listado de Averías Pendientes</h4>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div id="fecha" class="col-md-1">
+
+                </div>
+                <div class="col-md-1 m-b-15 p-l-0 p-r-0">
+                    <a href="{% url 'averias_crear' %}"
+                       class="btn btn-block btn-primary f-w-700">Insertar Avería</a>
+                </div>
+            </div>
+
+            <table id="data-table-averias-pendientes" class="table table-responsive" style="width:100%">
+                <thead>
+                <tr>
+                    <th class="width-10">Folio</th>
+                    <th class="text-nowrap">Lugar</th>
+                    <th class="text-nowrap">Fecha</th>
+                    <th class="text-nowrap">Técnico</th>
+                    <th class="text-nowrap">Reportada por</th>
+                    <th class="text-nowrap">Informado a</th>
+                    <th class="width-400">Observación</th>
+                    <th class="width-50 with-btn-group text-md-center" data-orderable="false">Opciones</th>
+                </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+    <!-- end panel -->
+
+    <div class="modal" id="modal-without-animation"></div>
+{% endblock %}
+
+
+{% block pageleveljs %}
+    <script src="{% static 'assets/plugins/DataTables/media/js/jquery.dataTables.js' %}"></script>
+    <script src="{% static 'assets/plugins/DataTables/media/js/dataTables.bootstrap.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/DataTables/extensions/Responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/moment/min/moment.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'js/tecnicos/averias_pendientes_listar.js' %}"></script>
+{% endblock %}
+
+<script>
+    {% block scriptlevel %}
+        let usuario_id = parseInt('{{ request.user.id }}');
+        datos_averias_pendientes_listar(usuario_id);
+        function detalle_moddal(url) {
+            $('#modal-without-animation').load(url, function () {
+                $(this).modal('show');
+            })
+        }
+    {% endblock %}
+</script>
+

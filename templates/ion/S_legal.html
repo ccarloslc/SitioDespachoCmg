@@ -1,0 +1,209 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="panel panel-inverse">
+
+        <div class="panel-heading">
+        <h4 class="panel-title">Dia Típico <span></span></h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success recargar-panel">
+                    {#                   data-click="panel-reload">#}
+                    <i class="fa fa-redo recargar-panel"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            
+        </div>
+
+
+        <div class="panel-body">
+            <form class="form-inline m-b-15" id="formulario">
+                {#            {% csrf_token %}#}
+                <div class="form-group m-r-5 m-b-15">
+                    <select class="form-control" name="rangoi" id="rangoi">
+                        <option selected="selected" value="0.990">0.995</option>
+                        <option value="0.990">0.991</option>
+                        <option value="0.992">0.992</option>
+                        <option value="0.993">0.993</option>
+                        <option value="0.994">0.994</option>
+                        <option value="0.995">0.995</option>
+                        <option value="0.996">0.996</option>
+                        <option value="0.997">0.997</option>
+                        <option value="0.998">0.998</option>
+                        <option value="0.998">0.999</option>
+                    </select>
+                </div>
+
+                <div class="form-group m-r-25 m-b-15">
+                    <select class="form-control" name="rangof" id="rangof">
+                        <option selected="selected" value="1.000">1.005</option>
+                        <option value="1.001">1.001</option>
+                        <option value="1.002">1.002</option>
+                        <option value="1.003">1.003</option>
+                        <option value="1.004">1.004</option>
+                        <option value="1.005">1.005</option>
+                        <option value="1.006">1.006</option>
+                        <option value="1.007">1.007</option>
+                        <option value="1.008">1.008</option>
+                        <option value="1.009">1.009</option>
+                    </select>
+                </div>
+                <div class="form-group m-r-5 m-b-15">
+                    <select class="form-control" name="subest" id="select-subest">
+                        <option selected="selected" value="">Seleccione la S/E</option>
+                    </select>
+                </div>
+                <div class="form-group m-r-25 m-b-15">
+                    <select class="form-control" name="desc" id="select-desc">
+                        <option selected="selected" value="">Seleccione un Desconectivo</option>
+                    </select>
+                </div>
+
+                <div class="form-group m-r-10 m-b-15">
+                    <label class="col-md-4 col-form-label m-r-0 p-r-0">Fecha(rango): </label>
+                    <div class="col-md-8 m-l-0 p-l-0">
+                        <div class="input-group" id="daterange">
+                            <input type="text" name="daterange" class="form-control" value=""
+                                   placeholder="click para seccionar rango de datos"/>
+                            <span class="input-group-append">
+								<span class="input-group-text"><i class="fa fa-calendar"></i></span>
+							</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btnsubmit" type="submit" class="btn btn-sm btn-primary m-r-5 m-b-15 d-none">Seleccionar</button>
+            </form>
+            <hr>
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-striped crud-table1">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Suma (MVA)</th>
+                            <th>Máximo (kVA)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-striped crud-table2">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>P (kW)</th>
+                            <th>Q (kVAr)</th>
+                            <th>Ia</th>
+                            <th>Ib</th>
+                            <th>Ic</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                    <p id="perr" class="text-center d-none">
+                        <b>No se ha podido realizar el cálculo
+                            es posible que no existan la cantidad de datos
+                            suficiente para calcular. Intente aumentar la desviación promedio o
+                            con otro rango de tiempo</b></p>
+                </div>
+            </div>
+
+            <template id="crud-template1">
+                <tr>
+                    <td class="fecha"></td>
+                    <td class="suma"></td>
+                    <td class="maximo"></td>
+                </tr>
+            </template>
+            <template id="crud-template2">
+                <tr>
+                    <td class="fecha"></td>
+                    <td class="valor-p"></td>
+                    <td class="valor-q"></td>
+                    <td class="valor-ia"></td>
+                    <td class="valor-ib"></td>
+                    <td class="valor-ic"></td>
+                </tr>
+            </template>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+    <script src="{% static 'js/ion/S_legal.js' %}" type="module"></script>
+{% endblock %}
+<script>
+    {% block scriptlevel %}
+        $('input[name="daterange"]').daterangepicker({
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                '7 Dias Atras': [moment().subtract(6, 'days'), moment()],
+                '30 Dias Atras': [moment().subtract(29, 'days'), moment()],
+                'Mes Actual': [moment().startOf('month'), moment().endOf('day')],
+                'Mes Anterior': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                '1mer Semestre': [moment().startOf('year'), moment().startOf('year').add(5,'month').endOf('month')]
+            },
+            "startDate": moment().startOf('year'),
+            "endDate": moment().subtract(1, 'days'),
+            "locale": {
+                "format": "DD/MM/YYYY",
+                "separator": " - ",
+                "applyLabel": "Aplicar",
+                "cancelLabel": "Cancelar",
+                "fromLabel": "Desde",
+                "toLabel": "Hasta",
+                "customRangeLabel": "Personalizado",
+
+                "daysOfWeek": [
+                    "Do",
+                    "Lu",
+                    "Ma",
+                    "Mi",
+                    "Jv",
+                    "Vi",
+                    "Sa"
+                ],
+                "monthNames": [
+                    "Enero",
+                    "Febrero",
+                    "Marzo",
+                    "Abril",
+                    "Mayo",
+                    "Junio",
+                    "Julio",
+                    "Augosto",
+                    "Septiembre",
+                    "Octubre",
+                    "Noviembre",
+                    "Diciembre"
+                ],
+                "firstDay": 0
+            }
+        });
+    {% endblock %}
+</script>

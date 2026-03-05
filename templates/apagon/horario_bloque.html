@@ -1,0 +1,122 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% load compress %}
+{% block title %}
+    Apag&oacute;n | Rotaci&oacute;n por Bloques
+{% endblock %}
+{% compress css %}
+    {% block pagelevelstyle %}
+        <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+              rel="stylesheet"/>
+        <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+              rel="stylesheet"/>
+        <link href="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/css/rowGroup.dataTables.min.css' %}"
+              rel="stylesheet"/>
+        <link href="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}"
+              rel="stylesheet">
+    {% endblock %}
+{% endcompress %}
+{% block content %}
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading">
+                    <h4 class="panel-title">D&eacute;ficit - Rotaci&oacute;n por Bloques</h4>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand"><i
+                                class="fa fa-expand"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove"><i class="fa fa-times"></i></a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div>
+                        <form method="GET">
+                            <div class="form-group row">
+                                <div class="col-lg-2 mb-2">
+                                    <select class="form-control" name="anio" id="id-anio"
+                                            hx-get="{% url 'apagon:mes-hb' %}"
+                                            hx-target="#id-mes"
+                                    >
+                                        {% for anio in anios %}
+                                            <option value={{ anio.anio }}>{{ anio.anio }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div id="mes-container" class="col-lg-3 mb-2">
+                                    <select class="form-control" name="mes" id="id-mes"
+                                            hx-include="[name='mes']"
+                                    >
+                                        {% include 'apagon/partials/_meses.html' %}
+                                    </select>
+                                </div>
+                                <div class="col-xs-2 col-lg-2">
+                                    <button hx-get="/apagon/planificacion/rotacion_bloques/"
+                                            hx-target="#include-tabla"
+                                            hx-include="[name='anio'],[name='mes']"
+                                            hx-swap="innerHTML"
+                                            id="btnsubmit"
+                                            type="submit" class="btn btn-primary">Mostrar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="include-tabla">
+                        {% include 'apagon/partials/_horario_bloques.html' %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="ap-actual-a" class="col-lg-6 p-0 custom-padding-sm custom-padding-md">
+                <span hx-get="{% url 'apagon:ap-actual-bloque' %}"
+                      hx-target="#ap-actual-a"
+                      hx-trigger="load"
+                      hx-swap="outerHTML">
+                </span>
+            {% include 'apagon/partials/_ap_actual_bloque.html' %}
+        </div>
+    </div>
+
+{% endblock %}
+{% compress js %}
+    {% block pageleveljs %}
+        <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+        <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+        <script src="{% static 'js/apagon/horario_bloques.js' %}" type="module"></script>
+    {% endblock %}
+{% endcompress %}
+
+
+{% block scriptlevel %}
+    
+        let $selectanio = document.getElementById("id-anio"),
+            $selectmes = document.getElementById("id-mes"),
+            i_mes = '{{ mes }}',
+            i_anio = '{{ anio }}',
+            meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
+                'noviembre', 'diciembre'];
+        $selectanio.value = {{ anio }}
+        $selectmes.value = {{ mes }}
+
+        window.mesanio= () => {
+            localStorage.setItem('q_mes', meses[i_mes - 1] + ' del ' + i_anio)
+        }
+        document.body.addEventListener('htmx:afterSettle', function (ev) {
+                initDatatable();
+            }
+        );
+    
+{% endblock %}
+

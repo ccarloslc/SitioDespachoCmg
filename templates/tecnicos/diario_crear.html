@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block pagelevelstyle %}
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}"
+          rel="stylesheet">
+    <link href="{% static 'assets/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.css' %}" rel="stylesheet">
+    rel="stylesheet">
+{% endblock %}
+{% block content %}
+    <!-- begin panel -->
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+                   data-click="panel-expand">
+                    <i class="fa fa-expand"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+                   data-click="panel-reload">
+                    <i class="fa fa-repeat"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse">
+                    <i class="fa fa-minus"></i>
+                </a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+            <h4 class="panel-title">Diario del Técnico de Guardia:
+                <strong>{{ user.first_name }} {{ user.last_name }}</strong></h4>
+        </div>
+        <div class="panel-body">
+            {% include 'parciales/_alertas.html' %}
+
+            <form action="{% url 'diario_crear' %}" method="POST"> {% csrf_token %}
+                <fieldset>
+                    {% if 'diario_crear/' in request.path %}
+                        <legend class="m-b-15">Diario Nueva Entrada</legend>
+                    {% else %}
+                        <legend class="m-b-15">Diario Modificar Entrada</legend>
+                    {% endif %}
+                </fieldset>
+                <div class="form-group row d-flex justify-content-end">
+
+                    <label for="fecha" class="col-md-4 col-form-label text-right">Fecha y hora</label>
+                    <div class="col-md-2">
+                        <div class="input-group date" id="datetimepicker1">
+                            <input id="fecha" type="text" class="form-control" name="fecha">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="observacion"> Observaciones:</label>
+                    <textarea type="text" class="form-control" id="observacion" cols="30" rows="5"
+                              placeholder="Observaciones" name="obs"></textarea>
+                </div>
+                <input type="hidden" name="usuario" value="{{ user.id }}">
+                {#                    <div class="checkbox checkbox-css m-b-20">#}
+                {#                        <input type="checkbox" id="nf_checkbox_css_1">#}
+                {#                        <label for="nf_checkbox_css_1">Check me out</label>#}
+                {#                    </div>#}
+                <button type="submit" class="btn btn-sm btn-primary m-r-5">Crear</button>
+                <a class="btn btn-xs btn-default" href="{% url 'diario' %}">Cancelar</a>
+
+            </form>
+        </div>
+    </div>
+    <!-- end panel -->
+{% endblock %}
+
+{% block pageleveljs %}
+    {#    <script src="{% static 'assets/plugins/bootstrap-daterangepicker/moment.js' %}"></script>#}
+    <script src="{% static 'assets/plugins/moment/min/moment.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+    {#    <script src="{% static 'assets/plugins/bootstrap-eonasdan-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>#}
+{% endblock %}
+
+<script>
+    {% block scriptlevel %}
+
+        $.fn.datepicker.dates['es'] = {
+            days: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+            daysShort: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+            daysMin: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
+            months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre",
+                "Octubre", "Noviembre", "Diciembre"],
+            monthsShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+            today: "Hoy",
+            monthsTitle: "Meses",
+            clear: "Borrar",
+            weekStart: 1,
+            {#format: "dd/mm/yyyy"#}
+        };
+        let ahora = new Date();
+        let uso_horario = ahora.toTimeString().split('GMT')[1].slice(0, 5);
+        let fecha;
+        if (uso_horario === '-0400') {
+            fecha = ahora
+        } else {
+            fecha = new Date(ahora.setSeconds(-3600));
+        }
+
+        //FormPlugins.init();
+        $(function () {
+            $("#datetimepicker").datetimepicker({
+                format: 'YYYY-MM-DD HH:mm',
+                defaultDate: 1000,
+                locale: 'es'
+
+            });
+        });
+    {% endblock %}
+</script>

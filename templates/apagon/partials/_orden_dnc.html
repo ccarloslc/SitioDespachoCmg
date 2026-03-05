@@ -1,0 +1,17 @@
+{% load tz %}
+{% for orden in result %}
+    <tr>
+        <td>{{ orden.fecha | timezone:'UTC'  | date:'Y-m-d H:i' }}</td>
+        <td>{{ orden.id_usuario__nombre }}</td>
+        {% if orden.accion == 0 %}
+            <td>ABRIR</td>{% else %}
+            <td>CERRAR</td>{% endif %}
+        <td>{{ orden.mw }}</td>
+        <td>{{ orden.total_mw }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6" class="text-center">Sin datos para mostrar</td>
+    </tr>
+{% endfor %}
+

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+{#    <input id="buscar" type="button" value="Buscar">#}
+    <ul id="resultado-busqueda">
+
+    </ul>
+{% endblock %}
+
+<script>
+    {% block jspagelevel %}
+        let endpoint = '/busqueda/diario/';
+        $(function () {
+            $('#buscar').on('click', function () {
+                $.ajax({
+                    method: 'GET',
+                    url: endpoint,
+                    data: {
+                        'texto-buscado': $('#buscado').val()
+                    },
+                    success: searchSuccess,
+                    error: function (error_data) {
+                        console.log('error');
+                        console.log(error_data)
+                    }
+                });
+
+                function searchSuccess(data, textStatus, jqXHR) {
+                    $('#resultado-busqueda').html(data);
+                }
+            })
+
+        });
+
+    {% endblock %}
+</script>

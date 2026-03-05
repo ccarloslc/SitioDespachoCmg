@@ -1,0 +1,147 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% load i18n %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-md-9">
+		<div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacuteficit - Tiempos Resumen</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success" data-click="panel-reload"><i
+                        class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="row d-flex justify-content-center mb-2">
+                <div class="col-sm-12 col-lg-6">
+                    {% include 'parciales/utils/_daterangepicker.html' with actionurl=actionurl btntitle='Seleccionar' btnact='Actualizar' %}
+                </div>
+            </div>
+            <hr>
+            {% include 'apagon/partials/_resumen_tiempos.html' %}
+        </div>
+    </div>
+	</div>
+	<div class="col-md-3">
+	<div class="panel panel-inverse">
+		<div class="panel-heading">
+			<h4 class="panel-title">D&eacuteficit - Circuitos no abiertos en el dia</h4>
+			<div class="panel-heading-btn">
+				<a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+				   data-click="panel-expand"><i
+						class="fa fa-expand"></i></a>
+				<a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success"
+				   data-click="panel-reload"><i
+						class="fa fa-redo"></i></a>
+				<a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+				   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+				<a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+				   data-click="panel-remove"><i class="fa fa-times"></i></a>
+			</div>
+		</div>
+		<div class="panel-body">
+			<table class="table">
+				<thead>
+				<tr>
+					<th>#</th>
+					<th>Circuito</th>
+					<th>P. max madrugada <small>(MW)</small></th>
+					<th>P. max d&iacutea <small>(MW)</small></th>
+					<th>P. max pico <small>(MW)</small></th>
+				</tr>
+				</thead>
+				<tbody>
+				{% for noabtos in no_abiertos %}
+					<tr>
+						<td>{{ noabtos.row_id }}</td>
+						<td>{{ noabtos.circuito }}</td>
+                        <td>{{ noabtos.madrugada }}</td>
+                        <td>{{ noabtos.dia }}</td>
+                        <td>{{ noabtos.pico }}</td>
+					</tr>
+				{% empty %}
+					<tr>
+						<td colspan="3" class="text-center">Sin datos para mostrar</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	</div>
+</div>
+{% endblock %}
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/jszip/dist/jszip.min.js' %}"></script>
+
+    <script src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'v4.6/assets/plugins/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+
+    <script defer src="{% static 'js/apagon/resumen_tiempos.js' %}" type="module"></script>
+{% endblock %}
+
+<script>
+    {% block scriptlevel %}
+        let fechah = '{{request.GET.rfecha}}';
+        if (fechah === '') {
+            fechah = moment().format('YYYY-MM-DD') + ' -- ' + moment().format('YYYY-MM-DD')
+        }
+        $('#fecha-rango').daterangepicker({
+            startDate: moment().subtract(7, 'days'),
+            endDate: moment(),
+            minDate: moment().subtract(3, 'year'),
+            maxDate: moment(),
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                '&Uacuteltimos 7 Dias': [moment().subtract(6, 'days'), moment()],
+                '&Uacuteltimos 30 Dias': [moment().subtract(29, 'days'), moment()],
+                'Mes Actual': [moment().startOf('month'), moment().endOf('month')],
+                '&Uacuteltimos Mes': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            },
+            locale: {
+                format: "DD-MM-YYYY",
+                separator: " - ",
+                applyLabel: 'Seleccionar',
+                cancelLabel: 'Cancelar',
+                fromLabel: 'Desde',
+                toLabel: 'Hasta',
+                customRangeLabel: 'Personalizar',
+                daysOfWeek: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+                monthNames: ['Enero', 'Frebrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto',
+                    'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                firstDay: 1
+            }
+        }, function (start, end) {
+            $('#fecha-rango input').val(start.format('YYYY-MM-DD') + ' -- ' + end.format('YYYY-MM-DD'));
+        });
+        $('#fecha-rango input').val(fechah)
+    {% endblock %}
+</script>

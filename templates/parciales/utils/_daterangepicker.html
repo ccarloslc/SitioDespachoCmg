@@ -1,0 +1,28 @@
+{#<div class="panel-body panel-form">#}
+<form class="form-horizontal form-bordered">
+    <div class="form-group row">
+        <label class="col-lg-3 col-form-label">Seleccione Rango</label>
+        <div class="col-lg-7">
+            <div class="input-group" id="fecha-rango">
+                <input type="text" name="rfecha" class="form-control"
+                       placeholder="click para seleccionar rango de fechas"/>
+                <span class="input-group-append">
+                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                    </span>
+            </div>
+        </div>
+        <div class="col-lg-2">
+            <button id="btnsubmit" type="submit" class="btn btn-primary">
+                {{ btntitle|default:"Enviar" }}
+            </button>
+            {% if mostrar %}
+                <button id="btnsubmit" type="submit" class="btn btn-primary">
+                    Actualizar
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+
+</form>
+{#</div>#}

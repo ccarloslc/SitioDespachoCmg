@@ -1,0 +1,58 @@
+
+<hr>
+    {% if hoy %}
+        <table class="table table-responsive-sm">
+        <thead>
+        <tr>
+        <th class="text-center">Fecha</th>
+        <th class="text-center">06:00 a 11:00</th>
+        <th class="text-center">11:00 a 16:00</th>
+        <th class="text-center">16:00 a 21:00</th>
+        <th class="text-center">21:00 a 01:00</th>
+        <th class="text-center">01:00 a 06:00</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for h in hoy %}
+            <tr class="table-warning">
+                <td class="text-center">{{ h.fecha }}</td>
+                <td class="text-center">{{ h.H1 }} </td>
+                <td class="text-center">{{ h.H2 }}</td>
+                <td class="text-center">{{ h.H3 }}</td>
+                <td class="text-center">{{ h.H4 }}</td>
+                <td class="text-center">{{ h.H5 }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+        <hr>
+    {% endif %}
+
+    <table id="rot-bloque" class="table table-responsive-sm">
+    <thead>
+    <tr>
+        <th class="text-center">Fecha</th>
+        <th class="text-center">06:00 a 11:00</th>
+        <th class="text-center">11:00 a 16:00</th>
+        <th class="text-center">16:00 a 21:00</th>
+        <th class="text-center">21:00 a 01:00</th>
+        <th class="text-center">01:00 a 06:00</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for d in data %}
+        <tr {% if d.fecha == fecha %} class="table-warning" {% endif %}>
+            <td class="text-center">{{ d.fecha }}</td>
+            <td class="text-center">{{ d.H1 }}</td>
+            <td class="text-center">{{ d.H2 }}</td>
+            <td class="text-center">{{ d.H3 }}</td>
+            <td class="text-center">{{ d.H4 }}</td>
+            <td class="text-center">{{ d.H5 }}</td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="6" class="text-center"> Sin datos para mostrar</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

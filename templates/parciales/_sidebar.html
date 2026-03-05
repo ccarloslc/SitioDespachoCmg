@@ -1,0 +1,65 @@
+{% load static %}
+<!-- begin #sidebar -->
+<div id="sidebar" class="sidebar">
+    <!-- begin sidebar scrollbar -->
+    <div data-scrollbar="true" data-height="100%">
+        <!-- begin sidebar user -->
+        <ul class="nav">
+            <li class="nav-profile">
+                <a href="javascript:;" data-toggle="nav-profile">
+                    <div class="cover with-shadow"></div>
+                    <div class="image">
+                        <img src="{% static 'assets/img/user/user_male_avatar.png' %}" alt=""/>
+                    </div>
+                    <div class="info">
+                        <b class="caret"></b>
+                        {{ user.username }}
+                        <small> Grupo: {{ user.groups.all.0 }} </small>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <ul class="nav nav-profile">
+                    <li><a href="javascript:;"><i class="ion-ios-cog-outline"></i> Configuración</a></li>
+                    {#                    <li><a href="javascript:;"><i class="ion-ios-compose-outline"></i> Send Feedback</a></li>#}
+                    <li><a href="javascript:;"><i class="ion-ios-help-outline"></i> Ayuda</a></li>
+                </ul>
+            </li>
+        </ul>
+        <!-- end sidebar user -->
+        <!-- begin sidebar nav -->
+        <ul class="nav">
+            <li class="nav-header">Barra de Navegación</li>
+            <li {% if '/' == request.path %} class="has-sub active" {% else %}
+                                             class="has-sub" {% endif %}>
+                <a href="{% url 'inicio' %}">
+                    {#                    <b class="caret"></b>#}
+                    <i class="ion-ios-home"></i>
+                    <span>Inicio</span>
+                </a>
+            </li>
+            {% if perms.tecnicos %}
+                {% include 'parciales/sidebar/_tecnicos.html' %}
+            {% endif %}
+            
+            {% if perms.ion %}
+                {% include 'parciales/sidebar/_perdidas.html' %}
+            {% endif %}
+
+            {% if perms.apagon %}
+                {% include 'parciales/sidebar/_despachadores.html' %}
+            {% endif %}
+
+            <li>
+                <a href="javascript:;" class="sidebar-minify-btn" data-click="sidebar-minify">
+                    <i class="ion-ios-arrow-back"></i> <span>Minimizar</span>
+                </a>
+            </li>
+            <!-- end sidebar minify button -->
+        </ul>
+        <!-- end sidebar nav -->
+    </div>
+    <!-- end sidebar scrollbar -->
+</div>
+<div class="sidebar-bg"></div>
+<!-- end #sidebar -->

@@ -1,0 +1,64 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block title %}
+Apag&oacuten Actual por Municipios
+{% endblock %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}"
+          rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/css/rowGroup.dataTables.min.css' %}"
+          rel="stylesheet"/>
+{% endblock %}
+
+{% block content %}
+    {% include 'parciales/_alertas.html' %}
+    <div class="panel panel-inverse">
+        <div class="panel-heading">
+            <h4 class="panel-title">D&eacuteficit - Actual x Municipios</h4>
+            <div class="panel-heading-btn">
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default" data-click="panel-expand"><i
+                        class="fa fa-expand"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success" data-click="panel-reload"><i
+                        class="fa fa-redo"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+                   data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+                <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+                   data-click="panel-remove"><i class="fa fa-times"></i></a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <table id="data-table-actualmun" class="table table-striped table-bordered table-td-valign-middle table-responsive" style="width: 100%">
+                <thead>
+                <tr>
+                    <th class="dtrg-group text-center " style="width: 5%">#</th>
+                    <th class="dtrg-group text-center" style="width: 5%">Municipios</th>
+                    <th class="text-center" style="width: 3%">MW Totales</th>
+
+                </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                <tr>
+                    <th class="dtrg-group text-center " style="width: 5%">#</th>
+                    <th class="dtsearch text-center">Municipios</th>
+                    <th class="text-center">MW Totales</th>
+
+                </tr>
+                </tfoot>
+
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script defer src="{% static 'v4.6/assets/plugins/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script defer src="{% static 'v4.6/assets/plugins/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script defer src="{% static 'v4.6/assets/plugins/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script defer src="{% static 'v4.6/assets/plugins/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    <script defer src="{% static 'v4.6/assets/plugins/datatables.net-rowgroup/js/dataTables.rowGroup.min.js' %}"></script>
+    <script defer src="{% static 'v4.6/assets/plugins/moment/min/moment-with-locales.min.js' %}"></script>
+    <script defer src="{% static 'js/apagon/actualmun.js' %}" type="module"></script>
+{% endblock %}

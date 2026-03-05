@@ -1,0 +1,768 @@
+{% extends 'base3.html' %}
+{% load static %}
+{% block pagelevelstyle %}
+    <link href="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
+	<style>
+	.filasmas180 {
+		color: #eb366c;
+		font-weight: bold;
+	}
+	.filasmas240 {
+		color: #282634;
+		font-weight: bold;
+        }
+</style>
+{% endblock %}
+{% block content %}
+    <div x-data="apagonactual" x-init="initTable(); setInterval(() => {refreshData()}, 300000)" class="row">
+        <div class="col-lg-6">
+            <div id="panel-sw" class="panel panel-inverse">
+                <div class="panel-heading flex justify-content-between">
+				<div>
+                    <h3 class="panel-title">Apag&oacute;n Switching Abiertos &nbsp;|&nbsp;
+                        <span x-text="mw_abiertos"></span> MW &nbsp;|&nbsp;
+                        H<span x-text="hora_siguiente"></span>:&nbsp;<span x-text="mw_abiertos_hs"></span> MW
+                    </h3>
+					</div>
+					<div><span id="select-statsA" style="font-weight:bold"> A Cerrar: 0.00 MW</span></div>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a @click="refreshData(), isDisabled=false"
+                           class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+						   :class="{ disabled: loading }"
+                           :tabindex="loading ? -1 : 0"
+                           :aria-disabled="loading"
+                        ><i class="fa fa-redo"></i>
+                        </a>
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="tabla-apagon-sw" class="table-responsive"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel panel-inverse">
+                <div class="panel-heading flex justify-content-between">
+				<div>
+                    <h3 class="panel-title">Apag&oacute;n Switching Cerrados &nbsp;|&nbsp;
+                        <span x-text="(mw_totales - mw_abiertos).toFixed(2)"></span> MW &nbsp;|&nbsp;
+                        H<span x-text="hora_siguiente"></span>:&nbsp;<span x-text="(mw_totales_hs - mw_abiertos_hs).toFixed(2)"></span> MW
+                    </h3></div>
+					<div><span id="select-statsC" style="font-weight:bold"> A Abrir: 0.00 MW</span></div>
+                    <div class="panel-heading-btn">
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-default"
+                           data-click="panel-expand">
+                            <i class="fa fa-expand"></i>
+                        </a>
+                        <a @click="refreshData(), isDisabled=false"
+                           class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+						   :class="{ disabled: loading }"
+                           :tabindex="loading ? -1 : 0"
+                           :aria-disabled="loading"
+                        ><i class="fa fa-redo"></i>
+                        </a>
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-warning"
+                           data-click="panel-collapse">
+                            <i class="fa fa-minus"></i>
+                        </a>
+                        <a href="javascript:;"
+                           class="btn btn-xs btn-icon btn-circle btn-danger"
+                           data-click="panel-remove">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="tabla-cerrados-sw" class="table-responsive"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block pageleveljs %}
+    <script src="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'v4.6/assets/plugins/luxon/luxon.min.js' %}"></script>
+{% endblock %}
+
+{% block scriptlevel %}
+
+        const {DateTime} = luxon;
+
+        function enteroatiempo(cellOrValue) {
+
+            const totalMin = (typeof cellOrValue === 'object' && cellOrValue.getValue)
+                ? cellOrValue.getValue()
+                : cellOrValue;
+
+            if (totalMin == null || isNaN(totalMin)) return "";
+
+            const dias = Math.floor(totalMin / (24 * 60));
+            const horas = Math.floor((totalMin % (24 * 60)) / 60);
+            const mins = (totalMin % 60).toFixed(0);
+
+            // Pad con 0 → HH:MM
+            const hh = String(horas).padStart(2, "0");
+            const mm = String(mins).padStart(2, "0");
+
+            // Opción 1: siempre mostrar días:horas:minutos
+            //return `${dias}, ${hh}:${mm}`;
+
+            // Opción 2: omitir días cuando sea 0
+            return dias > 0 ? `${dias}d ${hh}:${mm}` : `${hh}:${mm}`;
+
+        }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('apagonactual', () => ({
+                    table: null,
+                    loading: false,
+                    error: null,
+                    porhorarios: true,
+                    mw_abiertos: '',
+                    mw_abiertos_hs: '',
+                    mw_totales: '',
+                    mw_totales_hs: '',
+                    ahora: DateTime.now(),
+                    hora_actual: DateTime.now().hour,
+                    hora_siguiente: DateTime.now().plus({hours: 1}).hour,
+                    horaColumnIndex: 4,
+                    isDisabled: true,
+                    language: {
+                        "es-es":
+                            {
+                                "pagination":
+                                    {
+                                        "page_size":
+                                            "Páginas", // Cantidad de Páginas
+                                        "first":
+                                            "Primera", // Primer página
+                                        "first_title":
+                                            "Ir a la primera página", // Título del botón Primera
+                                        "last":
+                                            "Última", // Última página
+                                        "last_title":
+                                            "Ir a la última página", // Título del botón Última
+                                        "prev":
+                                            "Anterior", // Página anterior
+                                        "prev_title":
+                                            "Ir a la página anterior", // Título del botón Anterior
+                                        "next":
+                                            "Siguiente", // Página siguiente
+                                        "next_title":
+                                            "Ir a la página siguiente", // Título del botón Siguiente
+                                        "all":
+                                            "Todos", // Mostrar todos los registros
+                                        "counter":
+                                            {
+                                                "showing":
+                                                    "Mostrando",
+                                                "of":
+                                                    "de",
+                                                "rows":
+                                                    "filas",
+                                                "pages":
+                                                    "páginas",
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "headerFilters":
+                                    {
+                                        "default":
+                                            "Filtrar Columna",
+                                        "columns":
+                                            {
+                                                "name":
+                                                    "nombre de filtro"
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "columns":
+                                    {
+                                        "columns":
+                                            "Columnas", // Etiqueta para el menú de columnas
+                                    }
+                                ,
+                                "ajax":
+                                    {
+                                        "loading":
+                                            "Cargando", // Mensaje de carga
+                                        "error":
+                                            "Error", // Mensaje de error
+                                    }
+                                ,
+                                "groups":
+                                    {
+                                        "item":
+                                            "elemento", // Singular
+                                        "items":
+                                            "elementos", // Plural
+                                    }
+                                ,
+                                "select":
+                                    {
+                                        "rows":
+                                            {
+                                                "singular":
+                                                    "fila seleccionada", // Fila seleccionada
+                                                "plural":
+                                                    "filas seleccionadas", // Filas seleccionadas
+                                            }
+                                        ,
+                                        "columns":
+                                            {
+                                                "singular":
+                                                    "columna seleccionada", // Columna seleccionada
+                                                "plural":
+                                                    "columnas seleccionadas", // Columnas seleccionadas
+                                            }
+                                        ,
+                                    }
+                                ,
+                                "edit":
+                                    {
+                                        "title":
+                                            "Editar", // Título del modal de edición
+                                        "button":
+                                            "Actualizar", // Botón de actualización
+                                        "submit":
+                                            "Aceptar", // Botón de aceptar
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "import":
+                                    {
+                                        "title":
+                                            "Importar", // Título del modal de importación
+                                        "fields":
+                                            {
+                                                "file":
+                                                    "Archivo", // Campo de archivo
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Importar", // Botón de importación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "export":
+                                    {
+                                        "title":
+                                            "Exportar", // Título del modal de exportación
+                                        "options":
+                                            "Opciones", // Opciones
+                                        "fields":
+                                            {
+                                                "file_type":
+                                                    "Tipo de archivo", // Tipo de archivo
+                                                "delimiter":
+                                                    "Delimitador", // Delimitador
+                                            }
+                                        ,
+                                        "submit":
+                                            "Exportar", // Botón de exportación
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "clipboard":
+                                    {
+                                        "copy":
+                                            "Copiar a portapapeles", // Copiar a portapapeles
+                                        "copied":
+                                            "Copiado a portapapeles", // Copiado a portapapeles
+                                        "paste":
+                                            "Pegar desde portapapeles", // Pegar desde portapapeles
+                                    }
+                                ,
+                                "print":
+                                    {
+                                        "title":
+                                            "Imprimir", // Título del modal de impresión
+                                        "submit":
+                                            "Imprimir", // Botón de impresión
+                                        "cancel":
+                                            "Cancelar", // Botón de cancelar
+                                    }
+                                ,
+                                "download":
+                                    {
+                                        "loading":
+                                            "Descargando...", // Mensaje de descarga
+                                        "complete":
+                                            "Descarga completada", // Descarga completada
+                                    }
+                                ,
+                                "ajaxHeader":
+                                    "Cargando datos ...", // Mensaje de carga de datos AJAX
+                                "paginationSize":
+                                    "Tamaño de Página", // Etiqueta de tamaño de página
+                            }
+                        ,
+                    }
+                    ,
+                    async fetchData(url) {
+                        try {
+                            const response = await fetch(url);
+                            if (!response.ok) throw new Error("Error en la respuesta del servidor");
+                            return await response.json();
+                        } catch (error) {
+                            console.error("Error loading data:", error);
+                            this.error = "Error al cargar los datos";
+                            throw error;
+                        }
+                    },
+                    async initTable() {
+                        try {
+                            this.loading = true;
+
+                            // Obtener datos en paralelo para mejor rendimiento
+                            const [dataAbiertos, dataCerrados] = await Promise.all([
+                                this.fetchData('/apagon/actual/switching/api'),
+                                this.fetchData('/apagon/actual/switchingcerrados/api')
+                            ]);
+
+                            // Actualizar estado
+                            this.mw_abiertos = dataAbiertos.mw_abiertos.toFixed(2);
+                            this.mw_abiertos_hs = dataAbiertos.mw_abiertos_hs.toFixed(2);
+                            this.mw_totales = dataCerrados.mw_totales;
+                            this.mw_totales_hs = dataCerrados.mw_totales_hs;
+                            this.hora_siguiente = dataAbiertos.hora_siguiente;
+
+                            // Inicializar tablas
+                            this.initTablaAbiertos(dataAbiertos.lista);
+                            this.initTablaCerrados(dataCerrados.lista);
+
+                        } catch (error) {
+                            console.error("Error inicializando tablas:", error);
+                        } finally {
+                            this.loading = false;
+                        }
+                    },
+                    initTablaAbiertos(data) {
+                        this.table = new Tabulator("#tabla-apagon-sw", {
+                            layout: "fitColumns",
+                            responsiveLayout: "hide",
+                            pagination: "local",
+                            paginationSize: 25,
+                            paginationSizeSelector: [10, 25, 50, 100, true],
+                            paginationCounter: "rows",
+							selectableRows: true,
+                            data: data,
+                            columns: [
+								{
+									title: "#",
+									field: "Nrow",
+									headerHozAlign: "center",
+									hozAlign: "center",
+									width: "7%"
+                                },
+                                {
+                                    title: "Nombre",
+                                    field: "Nombre",
+                                    headerHozAlign: "center",
+                                    headerFilter: "input",
+                                    responsive: 2,
+                                    hozAlign: "center",
+                                },
+                                {
+                                    title: "Desconectivo",
+                                    field: "Desconectivo",
+                                    headerFilter: "input",
+                                    hozAlign: "center",
+                                    width: "15%"
+                                },
+                                {
+                                    title: "Fecha Abierto",
+                                    field: "Abierto",
+                                    accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "",
+                                    formatter: (cell) => {
+                                        return cell.getValue() ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : ""
+                                    },
+                                    hozAlign: "center",
+                                    width: "15%"
+                                },
+                                
+                                {
+                                    title: "Tiempos",
+                                    headerHozAlign: "center",
+                                    columns: [
+                                        {
+                                            title: "Abierto",
+                                            field: "tiempo",
+                                            headerHozAlign: "center",
+                                            headerTooltip: "Tiempo Abierto",
+                                            formatter: function (cell) {
+                                                return enteroatiempo(cell)
+                                            },
+                                            hozAlign: "center",
+                                            bottomCalc: "avg",
+                                            bottomCalcFormatter: function (cell, formatterParams, onRendered) {
+                                                return `Prom: ${enteroatiempo(cell)}`
+                                            },
+                                            //width: "16%"
+                                        },
+                                        {
+                                            title: "UC",
+                                            field: "tiempouc",
+                                            headerHozAlign: "center",
+                                            headerTooltip: "Tiempo entre el Último Cierre y esta Apertura",
+                                            formatter: function (cell) {
+                                                return enteroatiempo(cell)
+                                            },
+                                            hozAlign: "center",
+                                            //width: "16%"
+                                        },
+                                    ]
+                                },
+								{
+                                    title: `Cargas <small><strong>(MW)</strong></small>`,
+                                    headerHozAlign: "center",
+                                    columns: [
+                                        {
+                                            title: "SW",
+                                            field: "MW",
+                                            headerTooltip: `Carga por Switching`,
+                                            headerHozAlign: "center",
+                                            hozAlign: "center",
+                                            //frozen: true,
+                                            width: "10%",
+                                            bottomCalc: "sum",
+                                            bottomCalcFormatter: function (cell, formatterParams, onRendered) {
+                                                return (cell.getValue()).toFixed(2)
+                                            }
+                                        },
+                                        {
+                                            title: `H${this.ahora.hour}`,
+                                            field: "mw_ahora",
+                                            headerTooltip: `Carga por Curva`,
+                                            headerHozAlign: "center",
+                                            hozAlign: "center",
+                                            //frozen: true,
+                                            width: "10%"
+                                        },
+                                        {
+                                            title: `H${this.ahora.plus({hours: 1}).hour}`,
+                                            field: "mw_hora_sig",
+                                            headerTooltip: `Carga por Curva`,
+                                            headerHozAlign: "center",
+                                            hozAlign: "center",
+                                            width: "10%"
+                                        },
+                                    ]
+                                },
+
+                            ],
+                            locale: true,
+                            langs: this.language,
+                            initialSort: [
+                                {column: "Abierto", dir: "asc"},
+                            ],
+                        });
+						this.table.on("rowSelectionChanged", (data, rows) => {
+                            const total = data.reduce((sum, row) => sum + Number(row.mw_ahora || 0), 0);
+                            document.getElementById('select-statsA').textContent = `A Cerrar: ${total.toFixed(2)} MW`; // ó Intl...
+                        });
+                    },
+                    initTablaCerrados(data) {
+                        this.tableC = new Tabulator("#tabla-cerrados-sw", {
+                            layout: "fitColumns",
+                            responsiveLayout: "hide",
+                            pagination: "local",
+                            paginationSize: 25,
+                            paginationSizeSelector: [10, 25, 50, 100, true],
+                            paginationCounter: "rows",
+							selectableRows: true,
+                            data: data,
+							initialHeaderFilter: [
+                                {field: "tiempo", value: 1440}
+                            ],
+                            rowFormatter: function (row) {
+                                const data = row.getData();
+
+                                // Obtener el elemento de la fila
+                                const rowElement = row.getElement();
+
+                                // Limpiar clases previas
+                                rowElement.classList.remove("fila-activa", "fila-inactiva", "fila-pendiente");
+
+                                // Colorear según minutos
+                                if (data.tiempo > 240) {
+                                    rowElement.classList.add("filasmas240");
+								} else if (data.tiempo >= 180 && data.tiempo <= 240) {
+									rowElement.classList.add("filasmas180");
+								}
+                            },
+                            columns: [
+                                {
+                                    title: "Nombre",
+                                    field: "Nombre",
+                                    headerHozAlign: "center",
+                                    headerFilter: "input",
+                                    responsive: 0,
+                                    hozAlign: "center",
+                                },
+                                {
+                                    title: "Desconectivo",
+                                    field: "Desconectivo",
+                                    headerFilter: "input",
+                                    hozAlign: "center",
+                                    //frozen: true
+                                    width: "15%"
+                                },
+                                {
+                                    title: "Fecha Cerrado",
+                                    field: "Cerrado",
+                                    accessor: (value) => value !== '1900-01-01T00:00:00' ? DateTime.fromISO(value).toFormat("yyyy-MM-dd HH:mm") : "",
+                                    formatter: (cell) => {
+                                        return cell.getValue() ? DateTime.fromISO(cell.getValue()).toFormat("yyyy-MM-dd HH:mm") : ""
+                                    },
+                                    hozAlign: "center",
+                                    width: "15%"
+                                },
+                                {
+                                    title: "Tiempos",
+                                    headerHozAlign: "center",
+                                    columns: [
+                                        {
+                                            title: "Cerrado",
+                                            field: "tiempo",
+                                            headerHozAlign: "center",
+                                            headerTooltip: "Tiempo Cerrado",
+                                            headerFilter: "list",
+                                            headerFilterFunc: "<",
+                                            headerFilterParams: {
+                                                values: [
+                                                    {value: 1440, label: "Hasta 24 Hrs"},
+                                                    {value: 2880, label: "Hasta 48 Hrs"},
+                                                    {value: 4320, label: "Hasta 72 Hrs"},
+                                                    {value: '', label: 'Todos'},
+                                                ],
+                                            },
+                                            formatter: function (cell) {
+                                                return enteroatiempo(cell);
+                                            },
+                                            hozAlign: "center",
+                                        },
+                                        {
+                                            title: "UA",
+                                            field: "tiempoua",
+                                            headerHozAlign: "center",
+                                            headerTooltip: "Tiempo de la Última Afectación",
+                                            formatter: function (cell) {
+                                                return enteroatiempo(cell);
+                                            },
+                                            hozAlign: "center",
+                                            width: "10%"
+                                        },
+                                    ]
+                                },
+								{
+                                    title: `Cargas <small><strong>(MW)</strong></small>`,
+                                    headerHozAlign: "center",
+                                    columns: [
+                                        {
+                                            title: `H${this.ahora.hour}`,
+                                            field: "mw_ahora",
+                                            headerHozAlign: "center",
+                                            headerTooltip: `Carga por Curva`,
+                                            hozAlign: "center",
+                                            //frozen: true,
+                                            width: "11%",
+											bottomCalc: "sum",
+                                            bottomCalcFormatter: function (cell, formatterParams, onRendered) {
+                                                return `Suma: ${(cell.getValue()).toFixed(2)}`
+                                            }
+                                        },
+                                        {
+                                            title: `H${this.ahora.plus({hours: 1}).hour}`,
+                                            field: "mw_hora_sig",
+                                            headerHozAlign: "center",
+                                            headerTooltip: `Carga por Curva`,
+                                            hozAlign: "center",
+                                            width: "11%",
+											bottomCalc: "sum",
+                                            bottomCalcFormatter: function (cell, formatterParams, onRendered) {
+                                                return `Suma: ${(cell.getValue()).toFixed(2)}`
+                                            }
+                                        },
+                                    ]
+                                },
+
+                            ],
+                            locale: true,
+                            langs: this.language,
+                            initialSort: [
+                                {column: "Cerrado", dir: "asc"},
+                            ],
+                        });
+						this.tableC.on("rowSelectionChanged", (data, rows) => {
+                            const total = data.reduce((sum, row) => sum + Number(row.mw_ahora || 0), 0);
+                            document.getElementById('select-statsC').textContent = `A Abrir: ${total.toFixed(2)} MW`; // ó Intl...
+                        });
+                    },
+                    async refreshData() {
+                        this.loading = true;
+                        this.error = null;
+                        //this.updateFilterParams()
+
+                        try {
+                            this.loading = true;
+                            this.error = null;
+
+                            // Obtener datos en paralelo
+                            const [newRows, newRowsC] = await Promise.all([
+                                this.fetchData('/apagon/actual/switching/api'),
+                                this.fetchData('/apagon/actual/switchingcerrados/api')
+                            ]);
+
+                            // Actualizar estado
+                            this.mw_abiertos = newRows.mw_abiertos.toFixed(2);
+                            this.mw_abiertos_hs = newRows.mw_abiertos_hs.toFixed(2);
+                            this.mw_totales = newRowsC.mw_totales;
+                            this.mw_totales_hs = newRowsC.mw_totales_hs;
+                            this.hora_siguiente = newRows.hora_siguiente;
+
+                            // Actualizar títulos de columnas
+                            this.actualizarTitulosColumnas();
+
+                            // Actualizar datos de las tablas
+                            await Promise.all([
+                                this.table.replaceData(newRows.lista),
+                                this.tableC.replaceData(newRowsC.lista)
+                            ]);
+
+                        } catch (err) {
+                            console.error("Error al actualizar datos:", err);
+                            this.error = "Error al cargar los datos. Por favor, intente nuevamente.";
+                        } finally {
+                            this.loading = false;
+                        }
+                    },
+                    actualizarTitulosColumnas() {
+                        try {
+                            const ahora = DateTime.now();
+                            const horaActEnt = ahora.hour;
+                            const horaSigEnt = ahora.plus({hours: 1}).hour;
+
+                            // Función auxiliar para actualizar una columna
+                            const actualizarColumna = (tabla, campo, titulo) => {
+                                const columna = tabla.getColumn(campo);
+                                if (columna) {
+                                    const elemento = columna.getElement();
+                                    const etiqueta = elemento.querySelector(".tabulator-col-title");
+                                    if (etiqueta) etiqueta.textContent = titulo;
+                                }
+                            };
+
+                            // Actualizar todas las columnas necesarias
+                            actualizarColumna(this.table, "mw_ahora", `H${horaActEnt}`);
+                            actualizarColumna(this.table, "mw_hora_sig", `H${horaSigEnt}`);
+                            actualizarColumna(this.tableC, "mw_ahora", `H${horaActEnt}`);
+                            actualizarColumna(this.tableC, "mw_hora_sig", `H${horaSigEnt}`);
+
+                        } catch (error) {
+                            console.error("Error al actualizar títulos:", error);
+                        }
+                    },
+                    updateFilterParams() {
+                        if (this.table) {
+                            this.table.getColumn("Abierto").updateDefinition({
+                                headerFilterParams: {
+                                    values: {
+                                        '1900-01-01T00:00:00': "Abiertos",
+                                    },
+                                    crearable: true
+                                }
+                            });
+                        }
+                    }
+                    ,
+                    // Limpiar solo filtros de encabezado
+                    clearHeaderFilters() {
+                        this.table.clearHeaderFilter();
+                    }
+                    ,
+                    //trigger download of data.xlsx file
+                    excelExport() {
+                        // Configuración de exportación mejorada
+                        const exportConfig = {
+                            sheetName: this.codigo,
+                            columnGroups: false, // No incluir grupos de columnas
+                            columnCalcs: false, // No incluir cálculos de columnas
+                            processCell: (cell) => {
+                                const field = cell.getField();
+                                const value = cell.getValue();
+
+                                // Procesamiento especial para la columna de fecha
+                                if ((field === "MW")) {
+                                    // Determinar si es Date, timestamp o string ISO
+                                    let date;
+                                    if (value instanceof Date) {
+                                        date = DateTime.fromISO(value);
+                                    } else if (typeof value === 'number') {
+                                        date = DateTime.fromISO(value);
+
+                                    } else if (typeof value === 'string') {
+                                        // Intentar parsear diferentes formatos de fecha
+                                        if (value.includes('T')) {
+                                            date = DateTime.fromISO(value);
+                                        } else {
+                                            // Asumir que ya está en el formato correcto
+                                            return value;
+                                        }
+                                    } else {
+                                        return value;
+                                    }
+
+                                    // Formatear a "YYYY-MM-DD HH:mm:ss"
+                                    return date.toFormat('YYYY-MM-DD HH:mm:ss');
+                                }
+
+                                // Formatear números con 2 decimales
+                                if (['MW',].includes(field)) {
+                                    return typeof value === 'number' ? value.toFixed(1) : value;
+                                }
+                                return value;
+                            }
+                        };
+                        // Generar nombre de archivo
+                        const filename = `Apagon_actual_${this.$refs.rfecha.value}.xlsx`;
+
+                        // Ejecutar la exportación
+                        this.table.download("xlsx", filename, exportConfig);
+                    }
+                    ,
+                })
+            )
+            ;
+        })
+        ;
+ 
+{% endblock %}

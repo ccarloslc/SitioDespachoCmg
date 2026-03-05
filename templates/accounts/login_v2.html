@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+    <!-- begin #page-loader -->
+    <div id="page-loader" class="fade show"><span class="spinner"></span></div>
+    <!-- end #page-loader -->
+
+    <div class="login-cover">
+        <div class="login-cover-image" style="background-image: url(../../static/v4.6/assets/img/login-bg/ShowLine.jpg)"
+             data-id="login-cover-image"></div>
+        <div class="login-cover-bg"></div>
+    </div>
+    <!-- begin #page-container -->
+    <!-- begin login -->
+    <div class="login login-v2" data-pageload-addclass="animated fadeIn">
+        <!-- begin brand -->
+        <div class="login-header">
+            <div class="brand">
+                <span class="logo"><i class="ion-ios-bolt"></i></span> <b>DPC</b> Camagüey
+                <small>Formulario de acceso</small>
+            </div>
+            <div class="icon">
+                <i class="fa fa-lock"></i>
+            </div>
+        </div>
+        <!-- end brand -->
+        <!-- begin login-content -->
+        <div class="login-content">
+            <!-- Alertas -->
+            {% include 'parciales/_alertas.html' %}
+            <form action="{% url 'login' %}" method="POST" class="margin-bottom-0">
+                {% csrf_token %}
+                {#                {{ form.as_p }}#}
+                <div class="form-group m-b-20">
+                    <input type="text" name="username" class="form-control form-control-lg"
+                           placeholder="Nombre de usuario"
+                           required/>
+                </div>
+                <div class="form-group m-b-20">
+                    <input type="password" name="password" class="form-control form-control-lg"
+                           placeholder="Contraseña"
+                           required/>
+                </div>
+				<input type="hidden" name="next" value="{{ next }}" />
+                <div class="checkbox checkbox-css m-b-20">
+                    <input type="checkbox" id="remember_checkbox"/>
+                    <label for="remember_checkbox">
+                        Recordarme
+                    </label>
+                </div>
+                <div class="login-buttons">
+                    <button type="submit" class="btn btn-warning btn-block btn-lg">Acceder</button>
+                </div>
+                <div class="m-t-20">
+                    No está registrado? Click <a href="{% url 'register' %}">aquí</a> para registrarse.
+                </div>
+            </form>
+        </div>
+        <!-- end login-content -->
+    </div>
+    <!-- end login -->
+
+
+
+{% endblock %}
+<!-- begin #page-loader -->
+
+
+{#<script>#}
+{#    {% block scriptlevel %}#}
+{#        LoginV2.init();#}
+{#    {% endblock %}#}
+{#</script>#}
+
+

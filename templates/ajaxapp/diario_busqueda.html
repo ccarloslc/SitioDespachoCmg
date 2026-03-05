@@ -1,0 +1,19 @@
+{% if diarios %}
+    {% for d in diarios %}
+        <tr>
+            <td>{{ d.id }}</td>
+            <td>{{ d.usuario.first_name }}</td>
+            <td>{{ d.fechatg }}</td>
+            <td>{{ d.observacion }}</td>
+            <td class="with-btn" nowrap="">
+                <a href="{% url 'diario_editar' d.id %}"
+                   class="btn btn-sm btn-outline-primary width-100 m-r-2">Editar</a>
+                <a href="#" class="btn btn-sm btn-outline-danger width-100">Borrar</a>
+            </td>
+        </tr>
+    {% endfor %}
+{% endif %}
+
+
+
+

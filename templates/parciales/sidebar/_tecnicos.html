@@ -1,0 +1,41 @@
+<li {% if 'tecnicos/' in request.path %} class="has-sub active" {% else %}
+                                         class="has-sub" {% endif %}>
+    <a href="javascript:;">
+        <b class="caret"></b>
+        <i class="ion-ios-construct"></i>
+        <span>Técnicos</span>
+    </a>
+    <ul class="sub-menu">
+        <li {% if 'tecnicos/tecnicos/' in request.path %} class="has-sub active" {% else %}
+                                                          class="has-sub"
+        {% endif %}>
+            <a href="javascript:;">
+                <b class="caret"></b>
+                Averías
+            </a>
+            <ul class="sub-menu">
+                <li {% if 'tecnicos/tecnicos/listado/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'averias_listar' %}">Pendientes</a>
+                </li>
+                <li {% if 'tecnicos/tecnicos/solucionadas/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'averias_solucionadas_listar' %}">Solucionadas</a>
+                </li>
+                <li {% if 'tecnicos/tecnicos/canceladas/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'averias_canceladas_listar' %}">Canceladas</a>
+                </li>
+            </ul>
+
+        </li>
+    {% if perms.tecnicos %}
+        <li {% if 'tecnicos/diario/' in request.path %} class="active" {% else %}
+                                                        class="has-sub" {% endif %}>
+            <a href="{% url 'diario_listar' %}"> Diarios</a>
+        </li>
+    {% endif %}
+        <li {% if 'opgee/listar/' in request.path %} class="active" {% else %}
+                                                        class="has-sub" {% endif %}>
+            <a href="{% url 'opgee_listar' %}"> Operaciones GEE</a>
+        </li>
+
+    </ul>
+</li>

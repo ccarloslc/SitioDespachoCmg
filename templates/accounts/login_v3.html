@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{#<body class="pace-top bg-white">#}
+
+
+{% block content %}
+    <!-- begin #page-loader -->
+    <div id="page-loader" class="fade show"><span class="spinner"></span></div>
+    <!-- end #page-loader -->
+
+    <!-- begin #page-container -->
+    <!-- begin login -->
+    <div class="login login-with-news-feed">
+        <!-- begin news-feed -->
+        <div class="news-feed">
+            <div class="news-image"
+                 style="background-image: url(../../static/assets/img/login-bg/ElectricLog.jpg)"></div>
+            <div class="news-caption">
+                <h4 class="caption-title"><b>DPC</b> Camagüey</h4>
+                <p>
+                    Acceda a nuestro sitio web.
+                </p>
+            </div>
+        </div>
+        <!-- end news-feed -->
+        <!-- begin right-content -->
+        <div class="right-content">
+            <!-- begin login-header -->
+            <div class="login-header">
+                <div class="brand">
+                    <span class="logo"><i class="ion-ios-cloud"></i></span> <b>DPC</b> Camagüey
+                    <small>Formulario De Acceso</small>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-sign-in"></i>
+                </div>
+            </div>
+            <!-- end login-header -->
+            <!-- begin login-content -->
+            <div class="login-content">
+                <!-- Alertas -->
+                {% include 'parciales/_alertas.html' %}
+                <form action="{% url 'login' %}" method="POST" class="margin-bottom-0">
+                    {% csrf_token %}
+                    <div class="form-group m-b-15">
+                        <label for="username"></label>
+                        <input type="text" name="username" class="form-control  form-control-lg"
+                               placeholder="Nombre de Usuario" required/>
+                    </div>
+                    <div class="form-group m-b-15">
+                        <input type="password" name="password" class="form-control form-control-lg"
+                               placeholder="Contraseña" required />
+                    </div>
+                    <div class="checkbox checkbox-css m-b-30">
+                        <input type="checkbox" id="remember_me_checkbox" value=""/>
+                        <label for="remember_me_checkbox">
+                            Recordarme
+                        </label>
+                    </div>
+                    <div class="login-buttons">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Acceder</button>
+                    </div>
+
+
+                    <div class="m-t-20 m-b-40 p-b-40 text-inverse">
+                        No tiene un usuario ? Click <a href="{% url 'register' %}" class="text-aqua-darker">aquí</a>
+                        para
+                        registrarse.
+                    </div>
+                    <hr/>
+                    <p class="text-center text-grey-darker">
+                        Despacho Provincial de Carga Camagüey <span class="year"></span>
+                    </p>
+                </form>
+            </div>
+            <!-- end login-content -->
+        </div>
+        <!-- end right-container -->
+    </div>
+    <!-- end login -->
+
+    <!-- begin theme-panel -->
+    <div class="theme-panel">
+        <a href="javascript:;" data-click="theme-panel-expand" class="theme-collapse-btn"><i
+                class="ion-ios-cog"></i></a>
+        <div class="theme-panel-content">
+            <h5 class="m-t-0">Color Theme</h5>
+            <ul class="theme-list clearfix">
+                <li><a href="javascript:;" class="bg-green" data-theme="green"
+                       data-theme-file="../assets/css/apple/theme/green.css" data-click="theme-selector"
+                       data-toggle="tooltip" data-trigger="hover" data-container="body" data-title="Green">&nbsp;</a>
+                </li>
+                <li><a href="javascript:;" class="bg-red" data-theme="red"
+                       data-theme-file="../assets/css/apple/theme/red.css" data-click="theme-selector"
+                       data-toggle="tooltip" data-trigger="hover" data-container="body" data-title="Red">&nbsp;</a></li>
+                <li class="active"><a href="javascript:;" class="bg-blue" data-theme="default"
+                                      data-theme-file="../assets/css/apple/theme/default.css"
+                                      data-click="theme-selector" data-toggle="tooltip" data-trigger="hover"
+                                      data-container="body" data-title="Default">&nbsp;</a></li>
+                <li><a href="javascript:;" class="bg-purple" data-theme="purple"
+                       data-theme-file="../assets/css/apple/theme/purple.css" data-click="theme-selector"
+                       data-toggle="tooltip" data-trigger="hover" data-container="body" data-title="Purple">&nbsp;</a>
+                </li>
+                <li><a href="javascript:;" class="bg-orange" data-theme="orange"
+                       data-theme-file="../assets/css/apple/theme/orange.css" data-click="theme-selector"
+                       data-toggle="tooltip" data-trigger="hover" data-container="body" data-title="Orange">&nbsp;</a>
+                </li>
+                <li><a href="javascript:;" class="bg-black" data-theme="black"
+                       data-theme-file="../assets/css/apple/theme/black.css" data-click="theme-selector"
+                       data-toggle="tooltip" data-trigger="hover" data-container="body" data-title="Black">&nbsp;</a>
+                </li>
+            </ul>
+            <div class="divider"></div>
+            <div class="row m-t-10">
+                <div class="col-md-5 control-label double-line">Header Styling</div>
+                <div class="col-md-7">
+                    <select name="header-styling" class="form-control form-control-sm">
+                        <option value="1">default</option>
+                        <option value="2">inverse</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row m-t-10">
+                <div class="col-md-5 control-label">Header</div>
+                <div class="col-md-7">
+                    <select name="header-fixed" class="form-control form-control-sm">
+                        <option value="1">fixed</option>
+                        <option value="2">default</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row m-t-10">
+                <div class="col-md-5 control-label double-line">Sidebar Styling</div>
+                <div class="col-md-7">
+                    <select name="sidebar-styling" class="form-control form-control-sm">
+                        <option value="1">default</option>
+                        <option value="2">grid</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row m-t-10">
+                <div class="col-md-5 control-label">Sidebar</div>
+                <div class="col-md-7">
+                    <select name="sidebar-fixed" class="form-control form-control-sm">
+                        <option value="1">fixed</option>
+                        <option value="2">default</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row m-t-10">
+                <div class="col-md-5 control-label double-line">Sidebar Gradient</div>
+                <div class="col-md-7">
+                    <select name="content-gradient" class="form-control form-control-sm">
+                        <option value="1">disabled</option>
+                        <option value="2">enabled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row m-t-10">
+                <div class="col-md-12">
+                    <a href="javascript:;" class="btn btn-inverse btn-block btn-sm" data-click="reset-local-storage">Reset
+                        Local Storage</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end theme-panel -->
+
+    <!-- end page container -->
+{% endblock %}
+
+{% block scriptlevel %}
+    <script>
+        $(document).ready(function () {
+            App.init();
+        });
+    </script>
+{% endblock %}
+
+{#</body>#}
+

@@ -1,0 +1,70 @@
+{% load custom_tags %}
+<div class="panel panel-inverse">
+<div class="panel-heading">
+    <h4 class="panel-title"><span id="titulo-tabla" x-text="recibir_titulo"></span> &nbsp; <span>{{ conteoq }}</span></h4>
+    <div class="panel-heading-btn">
+        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-default"
+           data-click="panel-expand"><i
+                class="fa fa-expand"></i></a>
+        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
+           data-click="panel-reload"><i
+                class="fa fa-redo"></i></a>
+        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-warning"
+           data-click="panel-collapse"><i class="fa fa-minus"></i></a>
+        <a href="javascript:;" class="btn btn-xs btn-icon btn-circle btn-danger"
+           data-click="panel-remove"><i class="fa fa-times"></i></a>
+    </div>
+</div>
+<div class="panel-body">
+
+    <table id="tabla1" class="table table-responsive-sm table-hover">
+        <thead>
+        <tr>
+            <th>Folio</th>
+            <th>Municipio</th>
+            <th>FechaHora</th>
+            <th>Tiempo</th>
+			<th>Cliente</th>
+            <th>Direcci&oacute;n</th>
+            <th>Descripci&oacute;n</th>
+        </tr>
+        </thead>
+        <tfoot style="display: table-header-group;">
+			<tr>
+				<th class="dtsearch text-center" style="width:10%;">Folio</th>
+				<th class="dtsearch text-center">Municipio</th>
+				<th colspan="2" class="text-center"></th>
+				<th class="dtsearch text-center">Cliente</th>
+				<th class="dtsearch text-center">Direcci&oacute;n</th>
+				<th class="dtsearch text-center">Descripci&oacute;n</th>
+				
+			</tr>
+        </tfoot>
+        <tbody>
+        {% for queja in object_list %}
+            <tr>
+                <td>
+                    <a class="aCuerpoTabla" href="#" data-toggle="modal"
+                       data-target="#staticBackdrop"
+                       hx-get="{% url 'aoperativa:queja-detalle' queja.folio %}"
+                       hx-trigger="click"
+                       hx-target="#modal-body"
+                    >{{ queja.folio }}</a>
+				</td>
+                <td class="textoCuerpoTabla">{{ queja.sucursal__subordinada__nombre }}</td>
+                <td class="textoCuerpoTabla">{{ queja.fechahora }}</td>
+                <td class="textoCuerpoTabla">{{ queja.tiempo|tiempo }}</td>
+				<td class="textoCuerpoTabla">{{ queja.informante }}</td>
+				<td class="textoCuerpoTabla">{{ queja.dircalle }} #{{ queja.dirnumero }} entre {{ queja.direntre1 }}
+					y {{ queja.direntre2 }} 
+					{% if queja.dirbarrio %} , {{ queja.dirbarrio }}.
+					{% endif %}
+				</td>
+                <td class="textoCuerpoTabla">{{ queja.descripcion|truncatechars:256 }}</td>
+            </tr>
+
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+</div>

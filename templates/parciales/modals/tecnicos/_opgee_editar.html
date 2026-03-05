@@ -1,0 +1,79 @@
+{% load static %}
+<article class="edit-form-modal" id="idEditar">
+
+    <form class="edit-form box-shadow-1">
+        {% csrf_token %}
+        <select name="gee" id="edgee" disabled>
+            <option value="1">CM89</option>
+            <option value="2">CM540</option>
+        </select>
+        <select
+                type="text"
+                id="tipo"
+                name="tipo"
+        >
+            <option value="1">IA (Interrupcion o Avería)</option>
+            <option value="4">LC (Prueba del Litro con Carga)</option>
+            <option value="5">LS (Prueba del Litro sin Carga)</option>
+            <option value="2">PC (Prueba con Carga)</option>
+            <option value="3" selected>PS (Prueba sin Carga)</option>
+
+        </select>
+        <input
+                type="date"
+                id="fechai"
+                name="fechai"
+                placeholder="Fecha Inicial"
+        />
+
+        <input
+                type="time"
+                id="horai"
+                name="horai"
+                placeholder="Hora Inicial"
+        />
+
+        <input
+                type="text"
+                id="horametro_fin"
+                name="horametro_fin"
+                placeholder="Horámetro Final"
+        />
+        <input
+                type="text"
+                id="metro_cont"
+                name="metro_fin"
+                placeholder="Metro Contador Final"
+                required
+        />
+        <input
+                type="text"
+                id="combust_cons"
+                name="combust_cons"
+                placeholder="Consumo en Litros"
+        />
+        <input
+                type="text"
+                id="supervisor"
+                name="supervisor"
+                {#                placeholder="Supervisor"#}
+        />
+        <textarea
+                id="edtobservaciones"
+                name="observaciones"
+                cols="10"
+                rows="5"
+                {#                placeholder="Observaciones"#}
+                required
+        ></textarea>
+
+        <div class="divvalhelp contact-form-loader text-center none">
+{#            <img src="{% static 'assets/img/loader.svg' %}" alt="Enviando..."/>#}
+            <p class="validhelp text-danger"></p>
+        </div>
+        <input class="btn" type="submit" value="Actualizar Datos"/>
+        <a href="#cerrar">Cancelar</a>
+
+
+    </form>
+</article>

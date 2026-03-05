@@ -1,0 +1,22 @@
+<li {% if 'ion/perdidas/' in request.path %} class="has-sub active" {% else %}
+                                             class="has-sub" {% endif %}>
+    <a href="javascript:;">
+        <b class="caret"></b>
+        <i class="ion-ios-flash-off"></i>
+        <span>Perdidas</span>
+    </a>
+    <ul class="sub-menu">
+		<li {% if 'perdidas/s_legal/' in request.path %} class="active"{% endif %}>
+            <a href="{% url 'ion:s_legal' %}">Dia Típico</a>
+		</li>
+		<li {% if 'perdidas/lecturas/' in request.path %} class="active"{% endif %}>
+            <a href="{% url 'ion:ion_lecturas' %}">Lecturas</a>
+		</li>
+		<li {% if 'perdidas/mediciones/' in request.path %} class="active"{% endif %}>
+            <a href="{% url 'ion:ion_mediciones' %}">Mediciones</a>
+		</li>
+		<li {% if 'perdidas/tensiones/' in request.path %} class="active"{% endif %}>
+            <a href="{% url 'ion:ion_tensiones' %}">Tensiones</a>
+		</li>
+    </ul>
+</li>

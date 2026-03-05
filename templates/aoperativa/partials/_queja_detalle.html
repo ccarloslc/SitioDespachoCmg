@@ -1,0 +1,45 @@
+<div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-start">
+        <p class="modal-title">Folio: </p>
+        <p class="font-cuenpo-fp">&nbsp;<u>{{ queja.folio }}</u></p>
+    </div>
+
+    <div class="d-flex justify-content-start">
+        <p class="modal-title">OBE:</p>
+        <p class="font-cuenpo-fp">&nbsp;<u>{{ queja.n_subordinada }}</u></p>
+    </div>
+
+</div>
+<div class="d-flex justify-content-start">
+    <p class="modal-title">Reportada por:</p>
+    <p class="font-cuenpo-fp"><u> &nbsp;{{ queja.informante }}</u></p>
+</div>
+<div class="d-flex justify-content-start">
+    <p class="modal-title">Direcci&oacute;n: </p>
+    <p class="font-cuenpo-fp"> &nbsp; {{ queja.dircalle }} #{{ queja.dirnumero }} entre {{ queja.direntre1 }} y
+        {{ queja.direntre2 }} {% if queja.dirbarrio %}
+            , {{ queja.dirbarrio }}.
+        {% endif %}
+    </p>
+</div>
+
+<p class="modal-title"><u>Descripci&oacute;n</u></p>
+<p class="font-cuenpo-fp">{{ queja.descripcion }}</p>
+{% if qs_pend %}
+    <hr>
+    <div class="d-flex justify-content-start">
+        <p class="modal-title">Operario: &nbsp;</p>
+        <p class="font-cuenpo-fp"><u>{{ qs_pend.operario.nombre }}</u></p>
+    </div>
+    <div class="d-flex justify-content-start">
+        <p class="modal-title">Despachador: &nbsp;</p>
+        <p class="font-cuenpo-fp"><u>{{ qs_pend.despachador.nombre }}</u></p>
+    </div>
+        <div class="d-flex justify-content-start">
+        <p class="modal-title">Fecha Visitada: &nbsp;</p>
+        <p class="font-cuenpo-fp"><u>{{ qs_pend.fechainicio|date:'Y-m-d' }} {{ qs_pend.horainicio|date:'H:i' }}</u></p>
+    </div>
+    <div class="bo border-2">
+        <p class="modal-title">Observaciones:</p>
+        <p class="font-cuenpo-fp">{{ qs_pend.observaciones }}</p></div>
+{% endif %}

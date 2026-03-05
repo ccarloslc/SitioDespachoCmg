@@ -1,0 +1,135 @@
+{% load static %}
+<!doctype html>
+<!--[if IE 8]>
+<html lang="es" class="ie8"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <title>Sitio Técnico de Guardia</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+          name="viewport"/>
+    <meta content="" name="description"/>
+    <meta content="" name="Claudio"/>
+
+    <!-- ================== BEGIN BASE CSS STYLE ================== -->
+    {#            <link href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet"/>#}
+    <link href="{% static 'v4.6/assets/css/apple/app.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/ionicons/css/ionicons.min.css' %}" rel="stylesheet"/>
+    <!-- ================== END BASE CSS STYLE ================== -->
+
+    <!-- ================== BEGIN PAGE LEVEL STYLE ================== -->
+    {% block pagelevelstyle %}
+
+    {% endblock %}
+    <!-- ================== END PAGE LEVEL STYLE ================== -->
+
+    <!-- ================== BEGIN BASE JS ================== -->
+
+    <!-- ================== END BASE JS ================== -->
+</head>
+
+<body {% if 'accounts/' in request.path %} class="pace-top" {% endif %} >
+{#<body>#}
+
+<div id="page-container" class="fade page-sidebar-minified page-sidebar-fixed page-header-fixed">
+
+
+    {% if 'accounts/' not in request.path %}
+        {% include 'parciales/_top_menu.html' %}
+        {% include 'parciales/_sidebar.html' %}
+    {% endif %}
+
+    <!-- begin #content -->
+
+    <div id="content" class="content">
+
+        {% if 'accounts/' not in request.path %}
+            <ol class="breadcrumb pull-right">
+                {#            <li><a href="javascript:;">Inicio &nbsp; </a></li>#}
+                {#            <li><a href="javascript:;"> / Page Options /</a></li>#}
+                {#            <li class="active"> {{ request.path }}</li>#}
+            </ol>
+        {% endif %}
+        <!-- begin breadcrumb -->
+
+        <!-- end breadcrumb -->
+        <!-- begin page-header -->
+        {% if 'accounts/' not in request.path %}
+            <h1 class="page-header">Bienvenido
+                {% if user.is_authenticated %}
+                    <small>{{ user.username |capfirst }}</small>
+                {% else %}
+                    <small> aún no se ha logueado en nuestro sitio, puede hacerlo haciendo Click <a
+                            href="{% url 'login' %}">aquí</a>.</small>
+                {% endif %}
+            </h1>
+        {% endif %}
+
+        <!-- end page-header -->
+
+        <!-- Page Content Here -->
+        {% block content %}
+
+        {% endblock %}
+    </div>
+    <!-- end #content -->
+
+    {#    {% include 'parciales/_panel_box.html' %}#}
+
+    <!-- begin #footer -->
+    {% if 'login/' and 'register/' not in request.path %}
+        <div id="footer" class="footer">
+            <p>© <span class="year"></span> Despacho Provincial de Carga Camagüey</p>
+            <br/>
+        </div>
+    {% endif %}
+
+
+
+    {#    <div id="footer" class="footer d-flex align-items-end">#}
+    {#        <!-- Footer Here -->#}
+    {#        Copyright &copy;#}
+    {#        <span class="year"></span> Despacho Provincial de Carga Camagüey#}
+    {#    </div>#}
+
+    <!-- end #footer -->
+</div>
+
+<!-- ================== BEGIN BASE JS ================== -->
+<script src="{% static 'v4.6/assets/js/app.min.js' %}"></script>
+<script src="{% static 'v4.6/assets/js/theme/apple.min.js' %}"></script>
+<script src="{% static 'js/main.js' %} "></script>
+<!-- ================== END BASE JS ================== -->
+
+<!-- ================== BEGIN PAGE LEVEL JS ================== -->
+{% block pageleveljs %}
+
+{% endblock %}
+<!-- ================== END PAGE LEVEL JS ================== -->
+
+<script>
+    $(document).ready(function () {
+        App.init();
+        /*let usuariol = '{{ request.user }}',
+            direccion = location.pathname,
+            porcionl = direccion.indexOf('accounts/'),
+            bodypd = document.querySelector('body');
+        if (usuariol === 'AnonymousUser') {
+            console.log('Usuario no logueado')
+        } else {
+            console.log(' Biembenido ' + usuariol)
+        }
+        if (porcionl === 1) {
+            bodypd.className = 'pace-top'
+        } else {
+            console.log("ya estas logueado")
+        }*/
+        {% block scriptlevel %}
+        {% endblock %}
+    });
+</script>
+
+</body>
+
+</html>

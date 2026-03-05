@@ -1,0 +1,115 @@
+<li {% if '/informacion_dnc/' in request.path or '/apagon/' in request.path or '/aoperativa/' in request.path or '/regimenes/' in request.path or '/buscar/' in request.path %} class="has-sub active"
+{% else %}   class="has-sub" {% endif %}>
+    <a href="javascript:;">
+        <b class="caret"></b>
+        <i class="ion-md-people"></i>
+        <span>Despachadores</span>
+    </a>
+    <ul class="sub-menu">
+        <li {% if '/apagon/' in request.path %} class="has-sub active" {% else %} class="has-sub" {% endif %}>
+            <a href="javascript:;">
+                <b class="caret"></b>
+                D&eacuteficit
+            </a>
+            <ul class="sub-menu">
+				<li {% if 'apagon/actual/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:actual' %}">Actual</a>
+                </li>
+				<li {% if 'apagon/planificacion/' in request.path %} class="has-sub active" {% else %} class="has-sub"
+                {% endif %}>
+                    <a href="javascript:;">
+                        <b class="caret"></b>
+                        Planificacid&oacuten</a>
+                    <ul class="sub-menu">
+                        <li {% if 'apagon/planificacion/rotacion_bloques/' in request.path %} class="active"{% endif %}>
+                            <a href="{% url 'apagon:rotacion-bloques' %}">Bloques por Horarios</a>
+                        </li>
+                    </ul>
+                </li>
+				<li {% if 'apagon/actualmun/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:actualmun' %}">Actual x Municipios</a>
+				</li>
+                <li {% if 'apagon/curvas/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:curvas' %}">Curvas</a>
+                </li>
+             <li {% if 'apagon/cargaretirada/' in request.path %} class="active"{% endif %}>
+                <a href="{% url 'apagon:cargaretirada' %}">Carga Retirada</a>
+             </li>
+                <li {% if 'apagon/circuitosA/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:circuitosA' %}">Circuitos</a>
+                </li>
+                <li {% if 'apagon/carga/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:carga' %}">Cargas</a>
+                </li>
+              <li {% if 'apagon/estadisticas/' in request.path %} class="has-sub active" {% else %} class="has-sub"
+              {% endif %}>
+                  <a href="javascript:;">
+                  <b class="caret"></b>
+                   Estad&iacutesticas</a>
+                   <ul class="sub-menu">
+                   <li {% if 'apagon/estadisticas/generales/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:generales' %}">Estad&iacutesticas Generales</a>
+                     </li>
+                      <li {% if 'apagon/estadisticas/horarios/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:horarios' %}">Por Horarios</a>
+                     </li>
+                      <li {% if 'apagon/estadisticas/turnos/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:turnos' %}">Por Turnos</a>
+                     </li>
+					<li {% if 'apagon/estadisticas/resumen_tiempos/' in request.path %} class="active"{% endif %}>
+						<a href="{% url 'apagon:resumen_tiempos' %}">Tiempos</a>
+					</li>
+					<li {% if 'apagon/estadisticas/estadisticastiempossw/switching/' in request.path %}
+                            class="active"{% endif %}>
+                            <a href="{% url 'apagon:estadisticastiempossw' %}">(SW) - Resumen de Tiempos</a>
+					</li>
+                  </ul>
+            </li>
+				<li {% if 'apagon/listado' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:listado' %}">Listado</a>
+                </li>
+				<li {% if 'apagon/ordendnc' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:orden_dnc' %}">Orden DNC</a>
+                </li>
+				<li {% if 'apagon/ultaper' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:ultaper' %}">Última Apertura</a>
+                </li>
+				<li {% if 'apagon/actual/switching/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:ahora-switchin' %}">Actual Switching</a>
+                </li>
+                <li {% if 'apagon/tiempos/switching/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'apagon:tiempoabtocerrado-switching' %}">Tiempos Abiertos y Cerrados (Switching)</a>
+                </li>
+            </ul>
+
+        </li>
+        <li {% if '/aoperativa/interrupciones/' in request.path %} class="has-sub active" {% else %} class="has-sub" {% endif %}>
+            <a href="javascript:;">
+                <b class="caret"></b>
+                Interrupciones
+            </a>
+            <ul class="sub-menu">
+                <li {% if 'aoperativa/quejas_tiempos/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'aoperativa:quejas-tiempos' 0 %}">Quejas pendientes por Tiempos</a>
+                </li>
+                <li {% if 'aoperativa/equipos_dannados/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'aoperativa:equipos-dannados' %}">Equipos Danados</a>
+                </li>
+            </ul>
+        </li>
+		<li {% if '/aoperativa/switching/' in request.path %} class="has-sub active" {% else %} class="has-sub" {% endif %}>
+            <a href="javascript:;">
+                <b class="caret"></b>
+                Switching
+            </a>
+            <ul class="sub-menu">
+				<li {% if 'switching/lineasswitching/' in request.path %} class="active"{% endif %}>
+                    <a href="{% url 'aoperativa:lineas-switching' %}">Lineas Switching</a>
+                </li>
+            </ul>
+        </li>
+        <li {% if 'informacion_dnc/despachadores/combustible_sa/' in request.path %} class="active"{% endif %}>
+            <a href="{% url 'combustible_sa' %}">Combustible Cayo</a>
+        </li>
+    </ul>
+</li>

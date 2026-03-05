@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <title>DPC Camagüey | {% block title %}{% endblock %}</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <meta content="" name="description"/>
+    <meta content="" name="author"/>
+
+    <!-- ================== BEGIN BASE CSS STYLE ================== -->
+    <link href="{% static 'v4.6/assets/css/apple/app.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/plugins/ionicons/css/ionicons.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'v4.6/assets/css/estilos.css' %}" rel="stylesheet"/>
+    <!-- ================== END BASE CSS STYLE ================== -->
+	<style>
+
+			.custom-padding-sm {
+				padding: 0 !important;
+			}
+
+			@media (min-width: 768px) {
+				/* Tamaño 'md' y superior */
+				.custom-padding-md {
+					padding: 0 30px 0 30px !important; /* Margen de 16px (equivalente a '1rem') */
+				}
+
+				.flex-item-md {
+					flex-basis: 18%; /* Ancho inicial del 18% (ajusta según sea necesario) */
+					text-align: center;
+					padding: 0;
+				}
+			}
+
+			.flex-item-sm {
+				flex-basis: 100%; /* Ancho inicial del 18% (ajusta según sea necesario) */
+				text-align: center;
+				padding: 0;
+			}
+
+	</style>
+    <!-- ================== BEGIN PAGE LEVEL STYLE ================== -->
+    {% block pagelevelstyle %}
+
+    {% endblock %}
+    <!-- ================== END PAGE LEVEL STYLE ================== -->
+</head>
+<body {% if 'login/' in request.path or 'register/' in request.path %} class="pace-top" {% endif %}>
+<!-- begin #page-loader -->
+<div id="page-loader" class="fade show">
+    <span class="spinner"></span>
+</div>
+<!-- end #page-loader -->
+
+<!-- begin #page-container -->
+<div id="page-container" {% if 'login/' not in request.path or 'register/' not in request.path %}
+     class="page-container fade page-sidebar-fixed page-header-fixed page-sidebar-minified page-sidebar-fixed"
+     {% else %}class="fade"
+{% endif %}>
+
+    {% if 'login/' not in request.path or 'register/' not in request.path %}
+        <!-- begin #header -->
+        {% include 'parciales/_header.html' %}
+        <!-- end #header -->
+
+        <!-- begin #sidebar -->
+        {% include 'parciales/_sidebar.html' %}
+        <!-- end #sidebar -->
+    {% endif %}
+    <!-- begin #content -->
+    <div id="content" class="content">
+        {% if 'login/' not in request.path and 'register/' not in request.path %}
+            <!-- begin breadcrumb -->
+{#            <ol class="breadcrumb float-xl-right">#}
+{#                <li class="breadcrumb-item"><a href="javascript:;">Home</a></li>#}
+{#                <li class="breadcrumb-item"><a href="javascript:;">Library</a></li>#}
+{#                <li class="breadcrumb-item active"><a href="javascript:;">Data</a></li>#}
+{#            </ol>#}
+        {% endif %}
+        <!-- end breadcrumb -->
+        <!-- end breadcrumb -->
+        <!-- begin page-header -->
+		{% comment %}
+        <h1 class="page-header">Bienvenido <small>{{ user.username |capfirst }}</small></h1>
+		{% endcomment %}
+        <!-- end page-header -->
+{% block row %}{% endblock %}
+
+                {% block content %}
+                    <!--Panel Content Here -->
+                {% endblock %}
+
+    </div>
+    <!-- end #content -->
+
+    <!-- begin scroll to top btn -->
+    <a href="javascript:;" class="btn btn-icon btn-circle btn-primary btn-scroll-to-top fade" data-click="scroll-top"><i
+            class="fa fa-angle-up"></i></a>
+    <!-- end scroll to top btn -->
+</div>
+<!-- end page container -->
+
+<!-- ================== BEGIN BASE JS ================== -->
+<script src="{% static 'js/htmx.min.js' %}"></script>
+    <script src="{% static 'js/alpinejs.min.js' %}" defer></script>
+    <script src="{% static 'v4.6/assets/js/app.min.js' %}"></script>
+<script src="{% static 'v4.6/assets/js/theme/apple.min.js' %}"></script>
+<!-- ================== END BASE JS ================== -->
+
+<!-- ================== BEGIN PAGE LEVEL JS ================== -->
+{% block pageleveljs %}{% endblock %}
+<!-- ================== END PAGE LEVEL JS ================== -->
+<script>
+{% block scriptlevel %}{% endblock %}
+</script>
+</body>
+</html>
