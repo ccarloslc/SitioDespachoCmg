@@ -24,4 +24,5 @@ dev = [
     "django-extensions>=4.1",
     "django-silk>=5.4.3",
     "djangorestframework-stubs>=3.16.8",
+    "djlint>=1.36.4",
 ]

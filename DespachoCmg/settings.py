@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "django_htmx",
     # locales
     "accounts.apps.AccountsConfig",
+    "agenda.apps.AgendaConfig",
     "ajaxapp.apps.AjaxappConfig",
     "analytics.apps.AnalyticsConfig",
     "infodnc.apps.InfodncConfig",

@@ -1,0 +1,10 @@
+{% extends "base3.html" %}
+
+{% block title %}
+  Agenda
+{% endblock title %}
+{% block content %}
+  <ul>
+    {% for contacto in contacto_list %}<li>{{ contacto }}</li>{% endfor %}
+  </ul>
+{% endblock content %}
