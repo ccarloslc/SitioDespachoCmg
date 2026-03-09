@@ -12,6 +12,8 @@ from ajaxapp.views import (
     InicioDiarioDatosAjax,
 )
 
+from .api import api
+
 router = routers.DefaultRouter()
 router.register(r"inicio", InicioDiarioDatosAjax, basename="inicio")
 router.register(r"diarios", DiarioDatosAjax, basename="diarios")
@@ -26,6 +28,7 @@ urlpatterns = [
         "agenda/",
         include("agenda.urls"),
     ),
+    path("api/v1/", api.urls),
     path("aoperativa/", include("aoperativa.urls")),
     path("apagon/", include("apagon.urls")),
     path("busqueda/", include("ajaxapp.urls")),

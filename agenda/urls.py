@@ -6,8 +6,8 @@ from agenda import views as v
 app_name = "agenda"
 urlpatterns = [
     path(
-        "contact_list/",
+        "users_list/",
         login_required(v.contactos),
-        name="agenda",
+        name="listausuarios",
     ),
 ]
