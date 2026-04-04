@@ -3,29 +3,30 @@
 {% block pagelevelstyle %}
     <link href="{% static 'v4.6/assets/plugins/tabulator/tabulator.min.css' %}" rel="stylesheet"/>
     <link href="{% static 'css/estilos.css' %}" rel="stylesheet">
-	<style>
-	.filasmas180 {
-		color: #eb366c;
-		font-weight: bold;
-	}
-	.filasmas240 {
-		color: #282634;
-		font-weight: bold;
+    <style>
+        .filasmas180 {
+            color: #eb366c;
+            font-weight: bold;
         }
-</style>
+
+        .filasmas240 {
+            color: #282634;
+            font-weight: bold;
+        }
+    </style>
 {% endblock %}
 {% block content %}
     <div x-data="apagonactual" x-init="initTable(); setInterval(() => {refreshData()}, 300000)" class="row">
         <div class="col-lg-6">
             <div id="panel-sw" class="panel panel-inverse">
                 <div class="panel-heading flex justify-content-between">
-				<div>
-                    <h3 class="panel-title">Apag&oacute;n Switching Abiertos &nbsp;|&nbsp;
-                        <span x-text="mw_abiertos"></span> MW &nbsp;|&nbsp;
-                        H<span x-text="hora_siguiente"></span>:&nbsp;<span x-text="mw_abiertos_hs"></span> MW
-                    </h3>
-					</div>
-					<div><span id="select-statsA" style="font-weight:bold"> A Cerrar: 0.00 MW</span></div>
+                    <div>
+                        <h3 class="panel-title">Apag&oacute;n Switching Abiertos &nbsp;|&nbsp;
+                            <span x-text="mw_abiertos"></span> MW &nbsp;|&nbsp;
+                            H<span x-text="hora_siguiente"></span>:&nbsp;<span x-text="mw_abiertos_hs"></span> MW
+                        </h3>
+                    </div>
+                    <div><span id="select-statsA" style="font-weight:bold"> A Cerrar: 0.00 MW</span></div>
                     <div class="panel-heading-btn">
                         <a href="javascript:;"
                            class="btn btn-xs btn-icon btn-circle btn-default"
@@ -34,7 +35,7 @@
                         </a>
                         <a @click="refreshData(), isDisabled=false"
                            class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
-						   :class="{ disabled: loading }"
+                           :class="{ disabled: loading }"
                            :tabindex="loading ? -1 : 0"
                            :aria-disabled="loading"
                         ><i class="fa fa-redo"></i>
@@ -59,12 +60,13 @@
         <div class="col-lg-6">
             <div class="panel panel-inverse">
                 <div class="panel-heading flex justify-content-between">
-				<div>
-                    <h3 class="panel-title">Apag&oacute;n Switching Cerrados &nbsp;|&nbsp;
-                        <span x-text="(mw_totales - mw_abiertos).toFixed(2)"></span> MW &nbsp;|&nbsp;
-                        H<span x-text="hora_siguiente"></span>:&nbsp;<span x-text="(mw_totales_hs - mw_abiertos_hs).toFixed(2)"></span> MW
-                    </h3></div>
-					<div><span id="select-statsC" style="font-weight:bold"> A Abrir: 0.00 MW</span></div>
+                    <div>
+                        <h3 class="panel-title">Apag&oacute;n Switching Cerrados &nbsp;|&nbsp;
+                            <span x-text="(mw_totales - mw_abiertos).toFixed(2)"></span> MW &nbsp;|&nbsp;
+                            H<span x-text="hora_siguiente"></span>:&nbsp;<span
+                                    x-text="(mw_totales_hs - mw_abiertos_hs).toFixed(2)"></span> MW
+                        </h3></div>
+                    <div><span id="select-statsC" style="font-weight:bold"> A Abrir: 0.00 MW</span></div>
                     <div class="panel-heading-btn">
                         <a href="javascript:;"
                            class="btn btn-xs btn-icon btn-circle btn-default"
@@ -73,7 +75,7 @@
                         </a>
                         <a @click="refreshData(), isDisabled=false"
                            class="btn btn-xs btn-icon btn-circle btn-success panel-reload"
-						   :class="{ disabled: loading }"
+                           :class="{ disabled: loading }"
                            :tabindex="loading ? -1 : 0"
                            :aria-disabled="loading"
                         ><i class="fa fa-redo"></i>
@@ -104,7 +106,7 @@
 {% endblock %}
 
 {% block scriptlevel %}
-
+    <script>
         const {DateTime} = luxon;
 
         function enteroatiempo(cellOrValue) {
@@ -373,15 +375,15 @@
                             paginationSize: 25,
                             paginationSizeSelector: [10, 25, 50, 100, true],
                             paginationCounter: "rows",
-							selectableRows: true,
+                            selectableRows: true,
                             data: data,
                             columns: [
-								{
-									title: "#",
-									field: "Nrow",
-									headerHozAlign: "center",
-									hozAlign: "center",
-									width: "7%"
+                                {
+                                    title: "#",
+                                    field: "Nrow",
+                                    headerHozAlign: "center",
+                                    hozAlign: "center",
+                                    width: "7%"
                                 },
                                 {
                                     title: "Nombre",
@@ -408,7 +410,7 @@
                                     hozAlign: "center",
                                     width: "15%"
                                 },
-                                
+
                                 {
                                     title: "Tiempos",
                                     headerHozAlign: "center",
@@ -441,7 +443,7 @@
                                         },
                                     ]
                                 },
-								{
+                                {
                                     title: `Cargas <small><strong>(MW)</strong></small>`,
                                     headerHozAlign: "center",
                                     columns: [
@@ -485,7 +487,7 @@
                                 {column: "Abierto", dir: "asc"},
                             ],
                         });
-						this.table.on("rowSelectionChanged", (data, rows) => {
+                        this.table.on("rowSelectionChanged", (data, rows) => {
                             const total = data.reduce((sum, row) => sum + Number(row.mw_ahora || 0), 0);
                             document.getElementById('select-statsA').textContent = `A Cerrar: ${total.toFixed(2)} MW`; // ó Intl...
                         });
@@ -498,9 +500,9 @@
                             paginationSize: 25,
                             paginationSizeSelector: [10, 25, 50, 100, true],
                             paginationCounter: "rows",
-							selectableRows: true,
+                            selectableRows: true,
                             data: data,
-							initialHeaderFilter: [
+                            initialHeaderFilter: [
                                 {field: "tiempo", value: 1440}
                             ],
                             rowFormatter: function (row) {
@@ -515,9 +517,9 @@
                                 // Colorear según minutos
                                 if (data.tiempo > 240) {
                                     rowElement.classList.add("filasmas240");
-								} else if (data.tiempo >= 180 && data.tiempo <= 240) {
-									rowElement.classList.add("filasmas180");
-								}
+                                } else if (data.tiempo >= 180 && data.tiempo <= 240) {
+                                    rowElement.classList.add("filasmas180");
+                                }
                             },
                             columns: [
                                 {
@@ -583,7 +585,7 @@
                                         },
                                     ]
                                 },
-								{
+                                {
                                     title: `Cargas <small><strong>(MW)</strong></small>`,
                                     headerHozAlign: "center",
                                     columns: [
@@ -595,7 +597,7 @@
                                             hozAlign: "center",
                                             //frozen: true,
                                             width: "11%",
-											bottomCalc: "sum",
+                                            bottomCalc: "sum",
                                             bottomCalcFormatter: function (cell, formatterParams, onRendered) {
                                                 return `Suma: ${(cell.getValue()).toFixed(2)}`
                                             }
@@ -607,7 +609,7 @@
                                             headerTooltip: `Carga por Curva`,
                                             hozAlign: "center",
                                             width: "11%",
-											bottomCalc: "sum",
+                                            bottomCalc: "sum",
                                             bottomCalcFormatter: function (cell, formatterParams, onRendered) {
                                                 return `Suma: ${(cell.getValue()).toFixed(2)}`
                                             }
@@ -622,7 +624,7 @@
                                 {column: "Cerrado", dir: "asc"},
                             ],
                         });
-						this.tableC.on("rowSelectionChanged", (data, rows) => {
+                        this.tableC.on("rowSelectionChanged", (data, rows) => {
                             const total = data.reduce((sum, row) => sum + Number(row.mw_ahora || 0), 0);
                             document.getElementById('select-statsC').textContent = `A Abrir: ${total.toFixed(2)} MW`; // ó Intl...
                         });
@@ -764,5 +766,5 @@
             ;
         })
         ;
- 
+    </script>
 {% endblock %}

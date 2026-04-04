@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
-from django.utils import timezone
 
 
 class PhoneType(models.TextChoices):
@@ -10,96 +11,82 @@ class PhoneType(models.TextChoices):
     OTRO = "otro", "Otro"
 
 
-# class User(models.Model):
-#     username: models.CharField = models.CharField(
-#         max_length=150,
-#         unique=True,
-#         db_index=True,
-#     )  # ok
-#     email: models.EmailField = models.EmailField(
-#         unique=True,
-#         db_index=True,
-#     )
-#     hashed_password: models.CharField = models.CharField(
-#         max_length=128,
-#     )  # Django normalmente usa password hasheada
-#     is_active: models.BooleanField = models.BooleanField(
-#         default=True,
-#     )
-#     created_at: models.DateTimeField = models.DateTimeField(
-#         default=timezone.now,
-#     )
-
-#     class Meta:
-#         db_table = "users"  # opcional, para mantener el nombre de tabla
-
-#     def __str__(self):
-#         return self.username
-
-
 class Contact(models.Model):
-    owner: models.ForeignKey = models.ForeignKey(
+    owner = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="contacts",
-        db_column="owner_id",  # opcional, si quieres mantener el nombre de columna exacto
     )
 
-    # Datos personales
-    first_name: models.CharField = models.CharField(
-        max_length=255,
-        db_index=True,
-    )
-    last_name: models.CharField = models.CharField(
-        max_length=255,
-        db_index=True,
-    )
-    full_name: models.CharField = models.CharField(
-        max_length=255,
-    )  # Podrías llenarlo automáticamente en save()
+    first_name = models.CharField(max_length=255, db_index=True)
+    last_name = models.CharField(max_length=255, db_index=True)
+    email = models.EmailField(max_length=255, blank=True, default="")
 
-    # Datos de localización
-    address: models.CharField = models.CharField(max_length=255)
-    municipality: models.CharField = models.CharField(
-        max_length=255,
-        db_index=True,
+    address = models.CharField(max_length=255, blank=True, default="")
+    municipality = models.CharField(
+        max_length=255, db_index=True, blank=True, default=""
     )
-    province: models.CharField = models.CharField(
-        max_length=255,
-        db_index=True,
-    )
-    ueb: models.CharField = models.CharField(
-        max_length=255,
-        db_index=True,
-    )
+    province = models.CharField(max_length=255, db_index=True, blank=True, default="")
+    ueb = models.CharField(max_length=255, db_index=True, blank=True, default="")
 
-    # Datos de radiocomunicación
-    fm_radio_freq: models.CharField = models.CharField(
+    fm_radio_freq = models.CharField(max_length=50, blank=True, default="")
+    trunking_id = models.CharField(
         max_length=50,
         blank=True,
-    )  # Frecuencia o canal
-    trunking_id: models.CharField = models.CharField(
-        max_length=50,
-        blank=True,
-    )  # ID de Talkgroup o Radio ID
+        default="",
+    )
 
-    created_at: models.DateTimeField = models.DateTimeField(
-        auto_now_add=True,
+    is_public = models.BooleanField(
+        default=False,
+        help_text="Si está marcado, el contacto será visible para todos los usuarios.",
     )
-    updated_at: models.DateTimeField = models.DateTimeField(
-        auto_now=True,
-    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "contacts"
+        ordering = ["last_name", "first_name"]
+        indexes = [  # noqa: RUF012
+            models.Index(fields=["last_name", "first_name"]),
+            models.Index(fields=["municipality", "province"]),
+            models.Index(fields=["is_public"]),
+        ]
 
     def __str__(self):
-        return self.full_name or f"{self.first_name} {self.last_name}"
+        return self.full_name
+
+    @property
+    def full_name(self):
+        return f"{self.first_name} {self.last_name}".strip()
+
+    def is_public_badge(self):
+        if self.is_public:
+            return '<span class="badge bg-success">Público</span>'
+        return '<span class="badge bg-secondary">Privado</span>'
+
+    is_public_badge.short_description = "Visibilidad"
+    is_public_badge.allow_tags = True
+
+    def clean(self):
+        super().clean()
+        if self.is_public:
+            duplicates = Contact.objects.filter(
+                is_public=True,
+                first_name__iexact=self.first_name,
+                last_name__iexact=self.last_name,
+            )
+            if self.pk:
+                duplicates = duplicates.exclude(pk=self.pk)
+            if duplicates.exists():
+                raise ValidationError(
+                    f"Ya existe un contacto público con el nombre "
+                    f"'{self.first_name} {self.last_name}'. "
+                    f"No se permiten duplicados en contactos públicos."
+                )
 
     def save(self, *args, **kwargs):
-        # Opcional: generar full_name automáticamente si está vacío
-        if not self.full_name:
-            self.full_name = f"{self.first_name} {self.last_name}".strip()
+        self.full_clean()
         super().save(*args, **kwargs)
 
 
@@ -110,23 +97,33 @@ class PhoneNumber(models.Model):
         related_name="phones",
     )
     number: models.CharField = models.CharField(
-        max_length=20,
+        max_length=25,
         db_index=True,
+        validators=[
+            RegexValidator(
+                regex=r"^\+?[\d\s\-\(\)\.]+$",
+                message="Introduce un número de teléfono válido.",
+            ),
+        ],
     )
     type: models.CharField = models.CharField(
         max_length=10,
         choices=PhoneType.choices,
         default=PhoneType.CELULAR,
     )
-    is_primary: models.BooleanField = models.BooleanField(
-        default=False,
-    )
-    notes: models.TextField = models.TextField(
-        blank=True,
-    )  # Notas adicionales
+    is_primary: models.BooleanField = models.BooleanField(default=False)
+    notes: models.TextField = models.TextField(blank=True, default="")
 
     class Meta:
         db_table = "phone_numbers"
+        ordering = ["-is_primary", "type"]  # noqa: RUF012
 
     def __str__(self):
         return f"{self.number} ({self.get_type_display()})"
+
+    def save(self, *args, **kwargs):
+        if self.is_primary:
+            PhoneNumber.objects.filter(contact=self.contact, is_primary=True).exclude(
+                pk=self.pk,
+            ).update(is_primary=False)
+        super().save(*args, **kwargs)
