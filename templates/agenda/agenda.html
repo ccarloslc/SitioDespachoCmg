@@ -4,7 +4,31 @@
   Agenda
 {% endblock title %}
 {% block content %}
-  <ul>
-    {% for contacto in contacto_list %}<li>{{ contacto }}</li>{% endfor %}
-  </ul>
+  <h1>Lista de Contactos</h1>
+  {% if contacto_list %}
+    <ul>
+      {% for contacto in contacto_list %}
+        <li>
+          <strong>{{ contacto.full_name }}</strong>
+          <br>
+          Dirección: {{ contacto.address }}, {{ contacto.municipality }}, {{ contacto.province }}, {{ contacto.ueb }}
+          <br>
+          Teléfonos:
+          <ul>
+            {% for phone in contacto.phones.all %}
+              <li>
+                {{ phone.number }} ({{ phone.get_type_display }})
+                {% if phone.is_primary %}(Principal){% endif %}
+              </li>
+            {% empty %}
+              <li>No tiene teléfonos registrados.</li>
+            {% endfor %}
+          </ul>
+          <hr>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No hay contactos registrados.</p>
+  {% endif %}
 {% endblock content %}

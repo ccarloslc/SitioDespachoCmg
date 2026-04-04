@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 
@@ -8,33 +9,6 @@ class PhoneType(models.TextChoices):
     CASA = "casa", "Casa"
     TRABAJO = "trabajo", "Trabajo"
     OTRO = "otro", "Otro"
-
-
-# class User(models.Model):
-#     username: models.CharField = models.CharField(
-#         max_length=150,
-#         unique=True,
-#         db_index=True,
-#     )  # ok
-#     email: models.EmailField = models.EmailField(
-#         unique=True,
-#         db_index=True,
-#     )
-#     hashed_password: models.CharField = models.CharField(
-#         max_length=128,
-#     )  # Django normalmente usa password hasheada
-#     is_active: models.BooleanField = models.BooleanField(
-#         default=True,
-#     )
-#     created_at: models.DateTimeField = models.DateTimeField(
-#         default=timezone.now,
-#     )
-
-#     class Meta:
-#         db_table = "users"  # opcional, para mantener el nombre de tabla
-
-#     def __str__(self):
-#         return self.username
 
 
 class Contact(models.Model):
@@ -54,9 +28,6 @@ class Contact(models.Model):
         max_length=255,
         db_index=True,
     )
-    full_name: models.CharField = models.CharField(
-        max_length=255,
-    )  # Podrías llenarlo automáticamente en save()
 
     # Datos de localización
     address: models.CharField = models.CharField(max_length=255)
@@ -96,11 +67,9 @@ class Contact(models.Model):
     def __str__(self):
         return self.full_name or f"{self.first_name} {self.last_name}"
 
-    def save(self, *args, **kwargs):
-        # Opcional: generar full_name automáticamente si está vacío
-        if not self.full_name:
-            self.full_name = f"{self.first_name} {self.last_name}".strip()
-        super().save(*args, **kwargs)
+    @property
+    def full_name(self):
+        return f"{self.first_name} {self.last_name}".strip()
 
 
 class PhoneNumber(models.Model):
@@ -110,8 +79,14 @@ class PhoneNumber(models.Model):
         related_name="phones",
     )
     number: models.CharField = models.CharField(
-        max_length=20,
+        max_length=25,
         db_index=True,
+        validators=[
+            RegexValidator(
+                regex=r"^\+?[\d\s\-\(\)\.]+$",
+                message="Introduce un número de teléfono válido.",
+            )
+        ],
     )
     type: models.CharField = models.CharField(
         max_length=10,
@@ -130,3 +105,11 @@ class PhoneNumber(models.Model):
 
     def __str__(self):
         return f"{self.number} ({self.get_type_display()})"
+
+    def save(self, *args, **kwargs):
+        # Garantizar que solo haya un número primario por contacto
+        if self.is_primary:
+            PhoneNumber.objects.filter(contact=self.contact, is_primary=True).exclude(
+                pk=self.pk
+            ).update(is_primary=False)
+        super().save(*args, **kwargs)
